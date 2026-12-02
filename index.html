@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Shelf Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: shop-floor tool, fast and plain, readable at arm's length
+   IDEA: the pegboard itself, with a shelf tag pinned on the item you need
+   PICTURE: the fixture drawn to the planogram, columns numbered, found item lit
+   COLOUR: masonite brown pegboard, white tags, one safety-orange highlight
+   TYPE/LAYOUT: Barlow Condensed for codes and coordinates; search, result, board stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ec,#16130f);--ink:light-dark(#1b1712,#f2ede6);--mute:light-dark(#6b6157,#a89d90);
+--card:light-dark(#fff,#221d17);--line:light-dark(#ddd5ca,#3a322a);
+--peg:light-dark(#b98a5a,#6e4f32);--pegdot:light-dark(#8e6640,#4a3421);
+--tag:light-dark(#fffdf8,#efe8dc);--tagline:light-dark(#9c8a73,#7c6a55);
+--hot:#ff5a1f;--hotink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between;margin-bottom:14px}
+h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.sub{color:var(--mute);font-size:14px}
+select,input,button{font:inherit;font-size:16px;color:var(--ink)}
+select{height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.search{display:flex;gap:8px}
+#q{flex:1;height:58px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:var(--card);font:600 28px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+#q:focus{outline:3px solid var(--hot);outline-offset:2px}
+button{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.search button{height:58px;min-width:72px}
+.scan{width:100%;border:0;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;height:58px;border-radius:12px;background:var(--ink);color:var(--bg);font:700 22px "Barlow Condensed",sans-serif;cursor:pointer;user-select:none}
+.scan:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+.scan svg{width:26px;height:26px;flex:none}.scan span{white-space:nowrap}
+.ov{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}
+.ov[hidden]{display:none}
+.ov video{flex:1;width:100%;height:100%;object-fit:cover;min-height:0}
+.aim{position:absolute;left:8%;right:8%;top:38%;height:22%;border:3px solid var(--hot);border-radius:12px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none}
+.ovbar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(0,0,0,.75);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:17px}
+.ovbtns{display:flex;gap:8px;flex-wrap:wrap}
+.ovb{height:44px;padding:0 16px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;display:inline-flex;align-items:center;cursor:pointer;font:600 16px Barlow,sans-serif}
+.scan.busy{opacity:.6;pointer-events:none}
+.matches{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;min-height:0}
+.matches button{height:40px;font:600 18px "Barlow Condensed",sans-serif}
+.result{margin:14px 0;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;align-items:end}
+.result.found{border:2px solid var(--hot)}
+.k{font-size:13px;color:var(--mute)}
+.v{font:700 40px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.v small{font-size:20px;font-weight:600;color:var(--mute)}
+.code{color:var(--hot)}
+.msg{grid-column:1/-1;color:var(--mute);margin:0}
+.note{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.bar .k{font-size:14px}
+.board{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;touch-action:pan-x pan-y pinch-zoom}
+svg{display:block;width:100%;height:auto}
+.it{cursor:pointer}
+.it rect{fill:var(--tag);stroke:var(--tagline);stroke-width:2}
+.it text{fill:#2a2118;font:600 17px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dim .it{opacity:.45}.dim .it.on{opacity:1}
+.it.on rect{fill:var(--hot);stroke:#000;stroke-width:4}
+.it.on text{fill:#fff;font-weight:700}
+.it text.u{font-size:14px;font-weight:500;fill:#7a6650}.it.on text.u{fill:#ffe3d6}
+.colnum{font:700 30px "Barlow Condensed",sans-serif;fill:var(--mute);text-anchor:middle}
+.colnum.on{fill:var(--hot)}
+.colband{fill:var(--hot);opacity:0}.colband.on{opacity:.16}
+.ring{fill:none;stroke:var(--hot);stroke-width:6}
+@media(prefers-reduced-motion:no-preference){.ring{animation:p 1.2s ease-out infinite}@keyframes p{from{stroke-opacity:1;stroke-width:6}to{stroke-opacity:0;stroke-width:26}}}
+details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+.load{padding:30px 0;color:var(--mute)}
+.where{grid-column:1/-1;font-weight:600}
+details p,details li{font-size:15px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Shelf finder</h1><div class="sub" id="shelfsub">Loading shelves…</div></div>
+  <label class="k">Shelf<br><select id="shelf"></select></label>
+</header>
+
+<form class="search" id="f" autocomplete="off">
+  <input id="q" inputmode="numeric" placeholder="Ace # or UPC" aria-label="Ace number or UPC">
+  <button type="submit">Find</button>
+</form>
+<button type="button" class="scan" id="scanbtn">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v8M10 8v8M12 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span id="scantxt">Scan barcode</span></button>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<div class="ov" id="ov" hidden>
+  <video id="vid" playsinline muted></video>
+  <div class="aim"></div>
+  <div class="ovbar"><span id="ovmsg">Starting camera…</span>
+    <span class="ovbtns"><label class="ovb" id="photoalt" hidden><input type="file" id="cam2" accept="image/*" capture="environment" hidden>Take a photo instead</label>
+    <button type="button" class="ovb" id="ovclose">Close</button></span></div>
+</div>
+<div class="matches" id="matches"></div>
+
+<div class="result" id="result"><p class="msg">Type an Ace # or the last 6 of the UPC, or scan a barcode. Searches every shelf.</p></div>
+
+<div class="bar">
+  <span class="k">Columns are numbered left → right. Spots count down from the top of each column. Tap any tag.</span>
+  <span><button id="zoom" type="button">Zoom to item</button></span>
+</div>
+<div class="board"><svg id="svg" role="img" aria-label="Shelf planogram"></svg></div>
+
+<details>
+  <summary>How the coordinates work</summary>
+  <ul>
+    <li><b>Column</b> = vertical stack of hooks, counted left to right as you face the shelf.</li>
+    <li><b>Spot</b> = position in that column, counted from the top down (Spot 1 is the highest hook).</li>
+    <li>Wide items that hang across several columns show a range (e.g. Columns 3–5); their spot is counted in the leftmost column.</li>
+    <li>Scanning reads the product's UPC and matches its last 6 digits (with or without the final check digit), or an Ace # if the barcode contains one.</li>
+    <li>Each shelf's Ace # and UPC are paired by identical position on the two planogram pages.</li>
+  </ul>
+</details>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const HEAD=50,BASE=50,PAD=10;
+let SHELVES=[],S=null,items=[],COLS=[],W=0,H=0,zoomed=false,sel=null;
+
+/* shelf data: shelves/index.json lists files; each file = {id,name,pog,segment,location,size{w,h},columns[[x1,x2]],items[{ace,upc,x,y,w,h}],notes{}} */
+async function loadAll(){
+  const idx=await (await fetch("shelves/index.json",{cache:"no-cache"})).json();
+  const list=await Promise.all(idx.shelves.map(async m=>{try{const r=await fetch("shelves/"+m.file,{cache:"no-cache"});return await r.json()}catch(e){console.warn("shelf failed",m.file);return null}}));
+  SHELVES=list.filter(Boolean).map(prep);
+}
+function label(sh){return [sh.location,sh.name,sh.segment?`Seg ${sh.segment}`:""].filter(Boolean).join(" · ")}
+function prep(sh){
+  const cols=sh.columns.map(([a,b])=>({x:a,w:b-a}));
+  const its=sh.items.map(o=>{const it={c:String(o.ace),u:String(o.upc||""),X:o.x,Y:o.y,w:o.w,h:o.h,cols:[]};
+    cols.forEach((col,i)=>{const ov=Math.min(col.x+col.w,o.x+o.w)-Math.max(col.x,o.x);if(ov>=0.4*col.w)it.cols.push(i+1)});
+    if(!it.cols.length){let best=0,d=1e9;cols.forEach((col,i)=>{const m=Math.abs(col.x+col.w/2-(o.x+o.w/2));if(m<d){d=m;best=i}});it.cols=[best+1]}
+    return it});
+  cols.forEach((col,i)=>{const n=i+1;const m=its.filter(t=>t.cols.includes(n)).sort((a,b)=>a.Y-b.Y);
+    m.forEach((t,k)=>{if(t.cols[0]===n){t.spot=k+1;t.of=m.length}})});
+  return {...sh,COLS:cols,its}
+}
+function zone(t){const r=(t.Y+t.h/2)/H;return r<.25?"Top":r<.5?"Upper middle":r<.75?"Lower middle":"Bottom"}
+
+function draw(){
+  const svg=$("svg");if(!S){svg.innerHTML="";return}
+  const totW=W+PAD*2,totH=H+HEAD+BASE;
+  let vb=[-PAD,-HEAD,totW,totH];
+  if(zoomed&&sel){const t=sel,m=260;let x=Math.max(-PAD,t.X+t.w/2-m*1.3),y=Math.max(-HEAD,t.Y+t.h/2-m);
+    let w=Math.min(totW,m*2.6),h=Math.min(totH,m*2);x=Math.min(x,W+PAD-w);y=Math.min(y,H+BASE-h);vb=[x,y,w,h]}
+  svg.setAttribute("viewBox",vb.join(" "));
+  let o=`<defs><pattern id="holes" width="27" height="27" patternUnits="userSpaceOnUse"><circle cx="13.5" cy="13.5" r="3" fill="var(--pegdot)"/></pattern></defs>`;
+  o+=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--peg)"/><rect x="0" y="0" width="${W}" height="${H}" fill="url(#holes)"/>`;
+  o+=`<rect x="0" y="${H}" width="${W}" height="${BASE-8}" fill="#1a1a1a"/>`;
+  COLS.forEach((c,i)=>{const on=sel&&sel.cols.includes(i+1);
+    o+=`<rect class="colband${on?" on":""}" x="${c.x}" y="0" width="${c.w}" height="${H}"/>`;
+    o+=`<text class="colnum${on?" on":""}" x="${c.x+c.w/2}" y="-14">${i+1}</text>`});
+  items.forEach((t,i)=>{const on=sel===t;const cx=t.X+t.w/2,cy=t.Y+t.h/2;
+    o+=`<g class="it${on?" on":""}" data-i="${i}"><rect x="${t.X+2}" y="${t.Y+2}" width="${Math.max(1,t.w-4)}" height="${Math.max(1,t.h-4)}" rx="4"/><text x="${cx}" y="${t.u?cy-10:cy}">${esc(t.c)}</text>${t.u?`<text class="u" x="${cx}" y="${cy+11}">${esc(t.u)}</text>`:""}</g>`});
+  if(sel)o+=`<rect class="ring" x="${sel.X-6}" y="${sel.Y-6}" width="${sel.w+12}" height="${sel.h+12}" rx="8"/>`;
+  svg.innerHTML=o;svg.classList.toggle("dim",!!sel);
+  $("zoom").textContent=zoomed?"Whole shelf":"Zoom to item";$("zoom").disabled=!sel;
+}
+
+function show(t){
+  sel=t;zoomed=false;const r=$("result");
+  if(!t){r.className="result";draw();return}
+  const colTxt=t.cols.length>1?`${t.cols[0]}–${t.cols[t.cols.length-1]}`:t.cols[0];
+  const note=(S.notes||{})[t.c];
+  r.className="result found";
+  r.innerHTML=`<p class="where">${esc(label(S))}</p>
+   <div><div class="k">Ace #</div><div class="v code">${esc(t.c)}</div></div>
+   <div><div class="k">UPC (last 6)</div><div class="v code">${esc(t.u||"—")}</div></div>
+   <div><div class="k">${t.cols.length>1?"Columns":"Column"} (from left)</div><div class="v">${colTxt} <small>of ${COLS.length}</small></div></div>
+   <div><div class="k">Spot (from top)</div><div class="v">${t.spot} <small>of ${t.of}</small></div></div>
+   <div><div class="k">Height</div><div class="v" style="font-size:28px">${zone(t)}</div></div>
+   ${t.cols.length>1?`<p class="note">Wide item — hangs across columns ${colTxt}; spot counted in column ${t.cols[0]}.</p>`:""}
+   ${note?`<p class="note">${esc(note)}</p>`:""}`;
+  draw();
+}
+
+function search(final){
+  const q=$("q").value.replace(/\D/g,"");const m=$("matches");m.innerHTML="";
+  if(!q){show(null);$("result").innerHTML=`<p class="msg">Type an Ace # or the last 6 of the UPC, or scan a barcode. Searches every shelf.</p>`;return}
+  const hits=[];SHELVES.forEach(sh=>sh.its.forEach(t=>{if(t.c.includes(q)||t.u.includes(q))hits.push({sh,t,ex:t.c===q||t.u===q,end:t.c.endsWith(q)||t.u.endsWith(q)})}));
+  hits.sort((a,b)=>b.ex-a.ex||b.end-a.end||(a.sh!==S)-(b.sh!==S));
+  if(!hits.length){show(null);$("result").innerHTML=`<p class="msg">No Ace # or UPC matching “${esc(q)}” on any saved shelf.</p>`;return}
+  const exact=hits.filter(h=>h.ex);
+  const pick=exact.length===1?exact[0]:(hits.length===1||(final&&!exact.length)?hits[0]:null);
+  const many=exact.length>1?exact:hits;
+  if(!pick||many.length>1)m.innerHTML=many.slice(0,16).map((h,i)=>`<button type="button" data-h="${i}">${esc(h.t.c)}${h.t.u?` · UPC ${esc(h.t.u)}`:""}${SHELVES.length>1?` · ${esc(h.sh.name)}`:""}</button>`).join("");
+  m.onclick=e=>{const b=e.target.closest("[data-h]");if(b)go(many[+b.dataset.h])};
+  if(pick)go(pick);else{show(null);$("result").innerHTML=`<p class="msg">${many.length} items match “${esc(q)}” — tap one above, or keep typing.</p>`}
+}
+function go(h){if(h.sh!==S)load(h.sh.id);show(h.t)}
+
+function load(id){S=SHELVES.find(s=>s.id===id)||SHELVES[0];if(!S)return;
+  items=S.its;COLS=S.COLS;W=S.size.w;H=S.size.h;$("shelf").value=S.id;
+  $("shelfsub").textContent=`${label(S)} · POG ${S.pog||"—"} · ${items.length} items · ${COLS.length} columns`;
+  try{localStorage.setItem("shelf",S.id)}catch(e){}
+  if(location.hash!=="#"+S.id)history.replaceState(null,"","#"+S.id);
+  sel=null;draw()}
+
+$("shelf").onchange=e=>{load(e.target.value);$("q").value="";$("matches").innerHTML="";show(null)};
+$("q").oninput=()=>search(false);
+$("f").onsubmit=e=>{e.preventDefault();search(true);$("q").blur()};
+$("zoom").onclick=()=>{zoomed=!zoomed;draw()};
+$("svg").onclick=e=>{const g=e.target.closest(".it");if(!g)return;const t=items[+g.dataset.i];$("q").value=t.c;$("matches").innerHTML="";show(t)};
+window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(S&&id&&id!==S.id&&SHELVES.some(s=>s.id===id)){load(id);show(null)}});
+
+/* ---- barcode scanning ---- */
+let zx=null;
+function loadZX(){if(zx)return zx;zx=new Promise((ok,no)=>{const sc=document.createElement("script");
+  sc.src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js";sc.onload=()=>ok(window.ZXing);sc.onerror=()=>{zx=null;no(new Error("lib"))};document.head.appendChild(sc)});return zx}
+function fmts(Z){return [Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.ITF]}
+function canvasFrom(img,max,rot){const k=Math.min(1,max/Math.max(img.width,img.height));const w=Math.round(img.width*k),h=Math.round(img.height*k);
+  const c=document.createElement("canvas");c.width=rot?h:w;c.height=rot?w:h;const g=c.getContext("2d");
+  if(rot){g.translate(h,0);g.rotate(Math.PI/2)}g.drawImage(img,0,0,w,h);return c}
+async function decode(img){
+  if("BarcodeDetector" in window){try{const r=await new BarcodeDetector().detect(img);if(r.length)return r.map(x=>x.rawValue)}catch(e){}}
+  const Z=await loadZX();const hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,fmts(Z));
+  const rd=new Z.MultiFormatReader();rd.setHints(hints);
+  for(const [max,rot] of [[1600,0],[1600,1],[1000,0],[1000,1],[2400,0]]){
+    try{return [rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvasFrom(img,max,rot))))).getText()]}catch(e){}}
+  return []}
+function matchScan(raw){const d=raw.replace(/\D/g,"");if(!d)return null;
+  const tails=[d.slice(-6),d.slice(-7,-1)];
+  for(const sh of SHELVES)for(const t of sh.its){if(d===t.c)return{sh,t,how:"Ace #"};if(t.u&&tails.includes(t.u))return{sh,t,how:"UPC"}}
+  for(const sh of SHELVES)for(const t of sh.its){if(t.c.length>=7&&d.includes(t.c))return{sh,t,how:"Ace #"}}
+  return null}
+function found(hit,rawTxt){$("matches").innerHTML="";$("q").value=hit.how==="UPC"?hit.t.u:hit.t.c;go(hit);
+  $("result").insertAdjacentHTML("beforeend",`<p class="note">Scanned ${esc(rawTxt)} → matched by ${hit.how}.</p>`);
+  try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+  setTimeout(()=>document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"}),50)}
+async function fromPhoto(f){if(!f)return;stopLive();
+  const b=$("scanbtn");b.classList.add("busy");$("scantxt").textContent="Reading barcode…";
+  try{const url=URL.createObjectURL(f);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+    const got=await decode(img);URL.revokeObjectURL(url);
+    let hit=null,rawTxt=got[0]||"";for(const g of got){hit=matchScan(g);if(hit){rawTxt=g;break}}
+    if(hit)found(hit,rawTxt);
+    else{$("matches").innerHTML="";show(null);$("result").innerHTML=rawTxt?`<p class="msg">Read barcode ${esc(rawTxt)}, but it isn't on any saved shelf.</p>`
+      :`<p class="msg">Couldn't read a barcode in that photo. Fill the frame with the barcode, hold steady, avoid glare — or type the number.</p>`}
+  }catch(err){$("result").innerHTML=`<p class="msg">Scanner couldn't load (needs internet). Type the number instead.</p>`}
+  b.classList.remove("busy");$("scantxt").textContent="Scan barcode"}
+$("cam").onchange=e=>{const f=e.target.files[0];e.target.value="";fromPhoto(f)};
+$("cam2").onchange=e=>{const f=e.target.files[0];e.target.value="";fromPhoto(f)};
+
+let stream=null,live=false,rdr=null,lastMiss="";
+function stopLive(){live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("vid").srcObject=null;$("ov").hidden=true;document.body.style.overflow=""}
+async function startLive(){
+  $("ov").hidden=false;document.body.style.overflow="hidden";$("ovmsg").textContent="Starting camera…";$("photoalt").hidden=true;lastMiss="";
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("nocam");
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+    const v=$("vid");v.srcObject=stream;await v.play();live=true;
+    $("ovmsg").textContent="Point at a barcode — it scans automatically.";
+    const det=("BarcodeDetector" in window)?new BarcodeDetector():null;
+    let Z=null;if(!det){Z=await loadZX();rdr=new Z.MultiFormatReader();const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,fmts(Z));rdr.setHints(h)}
+    const c=document.createElement("canvas"),g=c.getContext("2d",{willReadFrequently:true});let n=0;
+    while(live){
+      let txt=[];
+      if(v.videoWidth){
+        if(det){try{txt=(await det.detect(v)).map(x=>x.rawValue)}catch(e){}}
+        else{const vw=v.videoWidth,vh=v.videoHeight,k=Math.min(1,960/vw);const rot=(n++%3)===2;
+          const w=Math.round(vw*k),h=Math.round(vh*k);c.width=rot?h:w;c.height=rot?w:h;g.setTransform(1,0,0,1,0,0);
+          if(rot){g.translate(h,0);g.rotate(Math.PI/2)}g.drawImage(v,0,0,w,h);
+          try{txt=[rdr.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()]}catch(e){}
+          rdr.reset()}
+      }
+      for(const t of txt){const hit=matchScan(t);if(hit){stopLive();found(hit,t);return}
+        if(t!==lastMiss){lastMiss=t;$("ovmsg").textContent=`Read ${t} — not on a saved shelf. Keep scanning…`}}
+      await new Promise(r=>setTimeout(r,det?120:60));
+    }
+  }catch(err){live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+    $("ovmsg").textContent=err&&err.message==="lib"?"Scanner couldn't load (needs internet).":"Live camera isn't allowed here.";
+    $("photoalt").hidden=false}
+}
+$("scanbtn").onclick=startLive;
+$("ovclose").onclick=stopLive;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)stopLive()});
+
+/* ---- start ---- */
+loadAll().then(()=>{
+  const sorted=[...SHELVES].sort((a,b)=>label(a).localeCompare(label(b),undefined,{numeric:true}));
+  $("shelf").innerHTML=sorted.map(s=>`<option value="${esc(s.id)}">${esc(label(s))}</option>`).join("");
+  let start=location.hash.slice(1);if(!SHELVES.some(s=>s.id===start)){try{start=localStorage.getItem("shelf")}catch(e){}}
+  load(start);setTimeout(()=>{loadZX().catch(()=>{})},1500);
+}).catch(e=>{$("shelfsub").textContent="Couldn't load shelf data.";$("result").innerHTML=`<p class="msg">Shelf data didn't load. Check your connection and refresh.</p>`});
+}
+</script>
+</body>
+</html>

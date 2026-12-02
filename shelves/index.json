@@ -1,0 +1,13 @@
+{
+ "shelves": [
+  {
+   "id": "s3specbl-seg1",
+   "name": "Specialty Bulbs",
+   "pog": "S3SPECBL",
+   "segment": 1,
+   "location": "",
+   "count": 123,
+   "file": "s3specbl-seg1.json"
+  }
+ ]
+}

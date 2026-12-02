@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+
+# Shelf data always revalidates, so a new shelf shows up right after a deploy
+[[headers]]
+  for = "/shelves/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"

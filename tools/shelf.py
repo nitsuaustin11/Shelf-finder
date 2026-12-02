@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Shelf data tool: validate every shelf file, rewrite it in a compact format,
+and rebuild shelves/index.json.
+
+Usage:  python3 tools/shelf.py          (validate + format + rebuild index)
+        python3 tools/shelf.py --check  (validate only, no writes)
+
+Shelf file format (shelves/<id>.json):
+{
+  "id": "s3specbl-seg1",           unique, lowercase, used in the URL (#id)
+  "name": "Specialty Bulbs",       short product-category name
+  "pog": "S3SPECBL", "segment": 1, planogram ID and segment from the page footer
+  "location": "",                  optional aisle/bay, e.g. "Aisle 7 · Bay 3" (sorts the shelf list)
+  "title": "...", "live": "YYYY-MM-DD",
+  "notes": {"<ace>": "text"},      optional per-item notes
+  "size": {"w": 1295, "h": 1270},  drawing units; x right, y down, origin = top-left of pegboard
+  "columns": [[x1, x2], ...],      left-to-right hook columns
+  "items": [{"ace": "...", "upc": "123456", "x":0,"y":0,"w":0,"h":0}, ...]
+}
+"""
+import json, os, re, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shelves")
+CHECK = "--check" in sys.argv
+
+
+def fmt(sh):
+    head = {k: v for k, v in sh.items() if k not in ("columns", "items")}
+    out = "{\n" + ",\n".join(f" {json.dumps(k)}: {json.dumps(v)}" for k, v in head.items())
+    out += ',\n "columns": ' + json.dumps(sh["columns"], separators=(",", ":"))
+    out += ',\n "items": [\n' + ",\n".join("  " + json.dumps(i, separators=(",", ":")) for i in sh["items"]) + "\n ]\n}\n"
+    return out
+
+
+def check(sh, fn):
+    errs, warns = [], []
+    for k in ("id", "name", "size", "columns", "items"):
+        if k not in sh:
+            errs.append(f"missing '{k}'")
+    if errs:
+        return errs, warns
+    if sh["id"] + ".json" != fn:
+        errs.append(f"id '{sh['id']}' doesn't match file name")
+    if not re.fullmatch(r"[a-z0-9-]+", sh["id"]):
+        errs.append("id must be lowercase letters, digits, hyphens")
+    W, H = sh["size"]["w"], sh["size"]["h"]
+    seen = {}
+    for i in sh["items"]:
+        a = str(i.get("ace", ""))
+        if not a.isdigit():
+            errs.append(f"bad ace '{a}'")
+        if a in seen:
+            errs.append(f"duplicate ace {a}")
+        seen[a] = i
+        u = str(i.get("upc", ""))
+        if u and not re.fullmatch(r"\d{6}", u):
+            errs.append(f"{a}: upc '{u}' is not 6 digits")
+        if not u:
+            warns.append(f"{a}: no UPC")
+        if i["x"] < -5 or i["y"] < -5 or i["x"] + i["w"] > W + 5 or i["y"] + i["h"] > H + 5:
+            warns.append(f"{a}: outside the shelf area")
+    its = sh["items"]
+    for p in range(len(its)):
+        for q in range(p + 1, len(its)):
+            A, B = its[p], its[q]
+            ox = min(A["x"] + A["w"], B["x"] + B["w"]) - max(A["x"], B["x"])
+            oy = min(A["y"] + A["h"], B["y"] + B["h"]) - max(A["y"], B["y"])
+            if ox > 15 and oy > 15:
+                warns.append(f"{A['ace']} overlaps {B['ace']}")
+    return errs, warns
+
+
+def main():
+    files = sorted(f for f in os.listdir(ROOT) if f.endswith(".json") and f != "index.json")
+    index, bad, ace_where, upc_where = [], 0, {}, {}
+    for fn in files:
+        path = os.path.join(ROOT, fn)
+        sh = json.load(open(path))
+        errs, warns = check(sh, fn)
+        for e in errs:
+            print(f"ERROR {fn}: {e}")
+        for w in warns:
+            print(f"warn  {fn}: {w}")
+        bad += len(errs)
+        for i in sh.get("items", []):
+            ace_where.setdefault(str(i["ace"]), []).append(sh["id"])
+            if i.get("upc"):
+                upc_where.setdefault(str(i["upc"]), []).append(sh["id"])
+        if not errs and not CHECK:
+            open(path, "w").write(fmt(sh))
+        index.append({k: sh.get(k, "") for k in ("id", "name", "pog", "segment", "location")} | {"count": len(sh.get("items", [])), "file": fn})
+    for a, w in ace_where.items():
+        if len(w) > 1:
+            print(f"note  Ace {a} appears on several shelves: {', '.join(w)}")
+    for u, w in upc_where.items():
+        if len(set(w)) > 1:
+            print(f"note  UPC {u} appears on several shelves: {', '.join(w)}")
+    if not CHECK:
+        json.dump({"shelves": index}, open(os.path.join(ROOT, "index.json"), "w"), indent=1)
+        open(os.path.join(ROOT, "index.json"), "a").write("\n")
+    print(f"{len(files)} shelves, {sum(x['count'] for x in index)} items, {bad} errors")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
