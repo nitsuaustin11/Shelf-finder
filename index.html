@@ -97,7 +97,7 @@ details p,details li{font-size:15px;color:var(--mute)}
   <video id="vid" playsinline muted></video>
   <div class="aim"></div>
   <div class="ovbar"><span id="ovmsg">Starting camera…</span>
-    <span class="ovbtns"><label class="ovb" id="photoalt" hidden><input type="file" id="cam2" accept="image/*" capture="environment" hidden>Take a photo instead</label>
+    <span class="ovbtns"><button type="button" class="ovb" id="retry" hidden>Try again</button><label class="ovb" id="photoalt" hidden><input type="file" id="cam2" accept="image/*" capture="environment" hidden>Take a photo instead</label>
     <button type="button" class="ovb" id="ovclose">Close</button></span></div>
 </div>
 <div class="matches" id="matches"></div>
@@ -254,10 +254,12 @@ $("cam2").onchange=e=>{const f=e.target.files[0];e.target.value="";fromPhoto(f)}
 let stream=null,live=false,rdr=null,lastMiss="";
 function stopLive(){live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("vid").srcObject=null;$("ov").hidden=true;document.body.style.overflow=""}
 async function startLive(){
-  $("ov").hidden=false;document.body.style.overflow="hidden";$("ovmsg").textContent="Starting camera…";$("photoalt").hidden=true;lastMiss="";
+  $("ov").hidden=false;document.body.style.overflow="hidden";$("ovmsg").textContent="Starting camera…";$("photoalt").hidden=true;$("retry").hidden=true;lastMiss="";
   try{
+    if(!window.isSecureContext)throw new Error("insecure");
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("nocam");
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}})}
+    catch(e){if(e&&(e.name==="OverconstrainedError"||e.name==="ConstraintNotSatisfiedError"))stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});else throw e}
     const v=$("vid");v.srcObject=stream;await v.play();live=true;
     $("ovmsg").textContent="Point at a barcode — it scans automatically.";
     const det=("BarcodeDetector" in window)?new BarcodeDetector():null;
@@ -278,10 +280,20 @@ async function startLive(){
       await new Promise(r=>setTimeout(r,det?120:60));
     }
   }catch(err){live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-    $("ovmsg").textContent=err&&err.message==="lib"?"Scanner couldn't load (needs internet).":"Live camera isn't allowed here.";
-    $("photoalt").hidden=false}
+    $("ovmsg").textContent=camWhy(err);$("photoalt").hidden=false;$("retry").hidden=false}
 }
+function camWhy(e){const n=(e&&e.name)||"",m=(e&&e.message)||"";const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  if(m==="lib")return "Scanner code couldn't load — check your internet and try again.";
+  if(m==="insecure")return "Camera needs a secure (https://) link. Open the site's https address.";
+  if(m==="nocam")return window.top!==window.self?"Camera is blocked inside this app's viewer. Open the site directly in "+(ios?"Safari":"Chrome")+".":"This browser doesn't offer the camera here. Open the link in "+(ios?"Safari":"Chrome")+", not inside another app.";
+  if(n==="NotAllowedError"||n==="SecurityError")return window.top!==window.self?"Camera is blocked inside this app's viewer. Open the site directly in "+(ios?"Safari":"Chrome")+".":
+    (ios?"Camera permission is off. In Safari tap “aA” → Website Settings → Camera → Allow, or iPhone Settings → Safari → Camera → Ask. Then tap Try again."
+        :"Camera permission is off. Tap the icon left of the address bar → Permissions → Camera → Allow. Then tap Try again.");
+  if(n==="NotFoundError"||n==="OverconstrainedError")return "No camera was found on this device.";
+  if(n==="NotReadableError"||n==="AbortError")return "The camera is busy — close other apps using it, then tap Try again.";
+  return "Camera didn't start ("+(n||m||"unknown error")+"). Tap Try again, or take a photo instead."}
 $("scanbtn").onclick=startLive;
+$("retry").onclick=startLive;
 $("ovclose").onclick=stopLive;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)stopLive()});
 
