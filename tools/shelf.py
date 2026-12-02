@@ -14,7 +14,8 @@ Shelf file format (shelves/<id>.json):
   "title": "...", "live": "YYYY-MM-DD",
   "notes": {"<ace>": "text"},      optional per-item notes
   "size": {"w": 1295, "h": 1270},  drawing units; x right, y down, origin = top-left of pegboard
-  "columns": [[x1, x2], ...],      left-to-right hook columns
+  "columns": [[x1, x2], ...],      left-to-right hook columns (pegboard layout), or
+  "layout": "rows", "rows": [[y1, y2], ...], "rowLabels": [...]   top-to-bottom shelf/hook rows
   "items": [{"ace": "...", "upc": "123456", "x":0,"y":0,"w":0,"h":0}, ...]
 }
 """
@@ -25,16 +26,18 @@ CHECK = "--check" in sys.argv
 
 
 def fmt(sh):
-    head = {k: v for k, v in sh.items() if k not in ("columns", "items")}
+    head = {k: v for k, v in sh.items() if k not in ("columns", "rows", "items")}
     out = "{\n" + ",\n".join(f" {json.dumps(k)}: {json.dumps(v)}" for k, v in head.items())
-    out += ',\n "columns": ' + json.dumps(sh["columns"], separators=(",", ":"))
+    for key in ("columns", "rows"):
+        if key in sh:
+            out += f',\n "{key}": ' + json.dumps(sh[key], separators=(",", ":"))
     out += ',\n "items": [\n' + ",\n".join("  " + json.dumps(i, separators=(",", ":")) for i in sh["items"]) + "\n ]\n}\n"
     return out
 
 
 def check(sh, fn):
     errs, warns = [], []
-    for k in ("id", "name", "size", "columns", "items"):
+    for k in ("id", "name", "size", "items", "rows" if sh.get("layout") == "rows" else "columns"):
         if k not in sh:
             errs.append(f"missing '{k}'")
     if errs:
@@ -50,7 +53,7 @@ def check(sh, fn):
         if not a.isdigit():
             errs.append(f"bad ace '{a}'")
         if a in seen:
-            errs.append(f"duplicate ace {a}")
+            warns.append(f"Ace {a} appears more than once on this shelf (extra facing?)")
         seen[a] = i
         u = str(i.get("upc", ""))
         if u and not re.fullmatch(r"\d{6}", u):
@@ -72,7 +75,7 @@ def check(sh, fn):
 
 def main():
     files = sorted(f for f in os.listdir(ROOT) if f.endswith(".json") and f != "index.json")
-    index, bad, ace_where, upc_where = [], 0, {}, {}
+    index, bad, ace_where, upc_where, pair = [], 0, {}, {}, {}
     for fn in files:
         path = os.path.join(ROOT, fn)
         sh = json.load(open(path))
@@ -85,12 +88,17 @@ def main():
         for i in sh.get("items", []):
             ace_where.setdefault(str(i["ace"]), []).append(sh["id"])
             if i.get("upc"):
+                prev = pair.setdefault(str(i["ace"]), (str(i["upc"]), sh["id"]))
+                if prev[0] != str(i["upc"]):
+                    print(f"ERROR {fn}: Ace {i['ace']} paired with UPC {i['upc']} here but {prev[0]} on {prev[1]}")
+                    bad += 1
+            if i.get("upc"):
                 upc_where.setdefault(str(i["upc"]), []).append(sh["id"])
         if not errs and not CHECK:
             open(path, "w").write(fmt(sh))
         index.append({k: sh.get(k, "") for k in ("id", "name", "pog", "segment", "location")} | {"count": len(sh.get("items", [])), "file": fn})
     for a, w in ace_where.items():
-        if len(w) > 1:
+        if len(set(w)) > 1:
             print(f"note  Ace {a} appears on several shelves: {', '.join(w)}")
     for u, w in upc_where.items():
         if len(set(w)) > 1:

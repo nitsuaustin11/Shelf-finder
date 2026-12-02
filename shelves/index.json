@@ -1,6 +1,42 @@
 {
  "shelves": [
   {
+   "id": "c3inbulr-seg1",
+   "name": "LED Bulbs",
+   "pog": "C3INBULR",
+   "segment": 1,
+   "location": "",
+   "count": 70,
+   "file": "c3inbulr-seg1.json"
+  },
+  {
+   "id": "c3inbulr-seg2",
+   "name": "LED Bulbs",
+   "pog": "C3INBULR",
+   "segment": 2,
+   "location": "",
+   "count": 68,
+   "file": "c3inbulr-seg2.json"
+  },
+  {
+   "id": "c3inbulr-seg3",
+   "name": "LED Bulbs",
+   "pog": "C3INBULR",
+   "segment": 3,
+   "location": "",
+   "count": 69,
+   "file": "c3inbulr-seg3.json"
+  },
+  {
+   "id": "c3inbulr-seg4",
+   "name": "LED Bulbs",
+   "pog": "C3INBULR",
+   "segment": 4,
+   "location": "",
+   "count": 61,
+   "file": "c3inbulr-seg4.json"
+  },
+  {
    "id": "s3specbl-seg1",
    "name": "Specialty Bulbs",
    "pog": "S3SPECBL",

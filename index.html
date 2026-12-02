@@ -74,7 +74,7 @@ svg{display:block;width:100%;height:auto}
 details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 summary{cursor:pointer;font-weight:600}
 .load{padding:30px 0;color:var(--mute)}
-.where{grid-column:1/-1;font-weight:600}
+.where{grid-column:1/-1;font-weight:600;margin:0}
 details p,details li{font-size:15px;color:var(--mute)}
 </style>
 </head>
@@ -105,7 +105,7 @@ details p,details li{font-size:15px;color:var(--mute)}
 <div class="result" id="result"><p class="msg">Type an Ace # or the last 6 of the UPC, or scan a barcode. Searches every shelf.</p></div>
 
 <div class="bar">
-  <span class="k">Columns are numbered left → right. Spots count down from the top of each column. Tap any tag.</span>
+  <span class="k" id="howto">Tap any tag to see its location.</span>
   <span><button id="zoom" type="button">Zoom to item</button></span>
 </div>
 <div class="board"><svg id="svg" role="img" aria-label="Shelf planogram"></svg></div>
@@ -113,7 +113,8 @@ details p,details li{font-size:15px;color:var(--mute)}
 <details>
   <summary>How the coordinates work</summary>
   <ul>
-    <li><b>Column</b> = vertical stack of hooks, counted left to right as you face the shelf.</li>
+    <li>Shelves drawn as <b>rows</b>: Row = shelf or hook row counted from the top; Position = counted from the left on that row.</li>
+    <li>Pegboard drawn as <b>columns</b>: <b>Column</b> = vertical stack of hooks, counted left to right as you face the shelf.</li>
     <li><b>Spot</b> = position in that column, counted from the top down (Spot 1 is the highest hook).</li>
     <li>Wide items that hang across several columns show a range (e.g. Columns 3–5); their spot is counted in the leftmost column.</li>
     <li>Scanning reads the product's UPC and matches its last 6 digits (with or without the final check digit), or an Ace # if the barcode contains one.</li>
@@ -126,7 +127,7 @@ details p,details li{font-size:15px;color:var(--mute)}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const HEAD=50,BASE=50,PAD=10;
+const HEAD=50,BASE=50,PAD=10,GUT=56;
 let SHELVES=[],S=null,items=[],COLS=[],W=0,H=0,zoomed=false,sel=null;
 
 /* shelf data: shelves/index.json lists files; each file = {id,name,pog,segment,location,size{w,h},columns[[x1,x2]],items[{ace,upc,x,y,w,h}],notes{}} */
@@ -137,6 +138,13 @@ async function loadAll(){
 }
 function label(sh){return [sh.location,sh.name,sh.segment?`Seg ${sh.segment}`:""].filter(Boolean).join(" · ")}
 function prep(sh){
+  if(sh.layout==="rows"){
+    const rows=sh.rows.map(([a,b])=>({y:a,h:b-a}));
+    const its=sh.items.map(o=>{const it={c:String(o.ace),u:String(o.upc||""),X:o.x,Y:o.y,w:o.w,h:o.h,cols:[]};
+      const cy=o.y+o.h/2;let best=0,d=1e9;rows.forEach((r,i)=>{const m=cy<r.y?r.y-cy:cy>r.y+r.h?cy-r.y-r.h:0;if(m<d){d=m;best=i}});it.row=best+1;return it});
+    rows.forEach((r,i)=>{const m=its.filter(t=>t.row===i+1).sort((a,b)=>a.X-b.X);m.forEach((t,k)=>{t.pos=k+1;t.of=m.length})});
+    return {...sh,ROWS:rows,COLS:[],its}
+  }
   const cols=sh.columns.map(([a,b])=>({x:a,w:b-a}));
   const its=sh.items.map(o=>{const it={c:String(o.ace),u:String(o.upc||""),X:o.x,Y:o.y,w:o.w,h:o.h,cols:[]};
     cols.forEach((col,i)=>{const ov=Math.min(col.x+col.w,o.x+o.w)-Math.max(col.x,o.x);if(ov>=0.4*col.w)it.cols.push(i+1)});
@@ -144,25 +152,30 @@ function prep(sh){
     return it});
   cols.forEach((col,i)=>{const n=i+1;const m=its.filter(t=>t.cols.includes(n)).sort((a,b)=>a.Y-b.Y);
     m.forEach((t,k)=>{if(t.cols[0]===n){t.spot=k+1;t.of=m.length}})});
-  return {...sh,COLS:cols,its}
+  return {...sh,COLS:cols,ROWS:null,its}
 }
 function zone(t){const r=(t.Y+t.h/2)/H;return r<.25?"Top":r<.5?"Upper middle":r<.75?"Lower middle":"Bottom"}
 
 function draw(){
   const svg=$("svg");if(!S){svg.innerHTML="";return}
-  const totW=W+PAD*2,totH=H+HEAD+BASE;
-  let vb=[-PAD,-HEAD,totW,totH];
-  if(zoomed&&sel){const t=sel,m=260;let x=Math.max(-PAD,t.X+t.w/2-m*1.3),y=Math.max(-HEAD,t.Y+t.h/2-m);
+  const R=S.ROWS,L=R?GUT:PAD,T=R?PAD:HEAD;
+  const totW=W+L+PAD,totH=H+T+BASE;
+  let vb=[-L,-T,totW,totH];
+  if(zoomed&&sel){const t=sel,m=260;let x=Math.max(-L,t.X+t.w/2-m*1.3),y=Math.max(-T,t.Y+t.h/2-m);
     let w=Math.min(totW,m*2.6),h=Math.min(totH,m*2);x=Math.min(x,W+PAD-w);y=Math.min(y,H+BASE-h);vb=[x,y,w,h]}
   svg.setAttribute("viewBox",vb.join(" "));
   let o=`<defs><pattern id="holes" width="27" height="27" patternUnits="userSpaceOnUse"><circle cx="13.5" cy="13.5" r="3" fill="var(--pegdot)"/></pattern></defs>`;
   o+=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--peg)"/><rect x="0" y="0" width="${W}" height="${H}" fill="url(#holes)"/>`;
   o+=`<rect x="0" y="${H}" width="${W}" height="${BASE-8}" fill="#1a1a1a"/>`;
+  if(R)R.forEach((r,i)=>{const on=sel&&sel.row===i+1;const lb=(S.rowLabels||[])[i]||String(i+1);
+    o+=`<rect class="colband${on?" on":""}" x="0" y="${r.y}" width="${W}" height="${r.h}"/>`;
+    o+=`<text class="colnum${on?" on":""}" x="${-GUT/2}" y="${r.y+r.h/2+10}" style="font-size:${lb.length>2?20:30}px">${esc(lb)}</text>`});
   COLS.forEach((c,i)=>{const on=sel&&sel.cols.includes(i+1);
     o+=`<rect class="colband${on?" on":""}" x="${c.x}" y="0" width="${c.w}" height="${H}"/>`;
     o+=`<text class="colnum${on?" on":""}" x="${c.x+c.w/2}" y="-14">${i+1}</text>`});
   items.forEach((t,i)=>{const on=sel===t;const cx=t.X+t.w/2,cy=t.Y+t.h/2;
-    o+=`<g class="it${on?" on":""}" data-i="${i}"><rect x="${t.X+2}" y="${t.Y+2}" width="${Math.max(1,t.w-4)}" height="${Math.max(1,t.h-4)}" rx="4"/><text x="${cx}" y="${t.u?cy-10:cy}">${esc(t.c)}</text>${t.u?`<text class="u" x="${cx}" y="${cy+11}">${esc(t.u)}</text>`:""}</g>`});
+    o+=`<g class="it${on?" on":""}" data-i="${i}"><rect x="${t.X+2}" y="${t.Y+2}" width="${Math.max(1,t.w-4)}" height="${Math.max(1,t.h-4)}" rx="4"/>${(()=>{const f=Math.max(8,Math.min(17,(t.w-6)/4.3)),g=Math.max(7,f*.82),two=t.u&&t.h>f*2.4;
+      return `<text x="${cx}" y="${two?cy-f*.6:cy}" style="font-size:${f}px">${esc(t.c)}</text>${two?`<text class="u" x="${cx}" y="${cy+g*.75}" style="font-size:${g}px">${esc(t.u)}</text>`:""}`})()}</g>`});
   if(sel)o+=`<rect class="ring" x="${sel.X-6}" y="${sel.Y-6}" width="${sel.w+12}" height="${sel.h+12}" rx="8"/>`;
   svg.innerHTML=o;svg.classList.toggle("dim",!!sel);
   $("zoom").textContent=zoomed?"Whole shelf":"Zoom to item";$("zoom").disabled=!sel;
@@ -170,17 +183,19 @@ function draw(){
 
 function show(t){
   sel=t;zoomed=false;const r=$("result");
-  if(!t){r.className="result";draw();return}
-  const colTxt=t.cols.length>1?`${t.cols[0]}–${t.cols[t.cols.length-1]}`:t.cols[0];
+  if(!t){r.className="result";r.innerHTML=`<p class="msg">Type an Ace # or the last 6 of the UPC, or scan a barcode. Searches every shelf.</p>`;draw();return}
+  const colTxt=!t.cols.length?"":t.cols.length>1?`${t.cols[0]}–${t.cols[t.cols.length-1]}`:t.cols[0];
   const note=(S.notes||{})[t.c];
   r.className="result found";
   r.innerHTML=`<p class="where">${esc(label(S))}</p>
    <div><div class="k">Ace #</div><div class="v code">${esc(t.c)}</div></div>
    <div><div class="k">UPC (last 6)</div><div class="v code">${esc(t.u||"—")}</div></div>
-   <div><div class="k">${t.cols.length>1?"Columns":"Column"} (from left)</div><div class="v">${colTxt} <small>of ${COLS.length}</small></div></div>
-   <div><div class="k">Spot (from top)</div><div class="v">${t.spot} <small>of ${t.of}</small></div></div>
+   ${S.ROWS?`<div><div class="k">Row (from top)</div><div class="v">${(S.rowLabels||[])[t.row-1]?esc(S.rowLabels[t.row-1]):`${t.row} <small>of ${S.ROWS.length-(S.rowLabels||[]).filter(Boolean).length}</small>`}</div></div>
+   <div><div class="k">Position (from left)</div><div class="v">${t.pos} <small>of ${t.of}</small></div></div>`
+   :`<div><div class="k">${t.cols.length>1?"Columns":"Column"} (from left)</div><div class="v">${colTxt} <small>of ${COLS.length}</small></div></div>
+   <div><div class="k">Spot (from top)</div><div class="v">${t.spot} <small>of ${t.of}</small></div></div>`}
    <div><div class="k">Height</div><div class="v" style="font-size:28px">${zone(t)}</div></div>
-   ${t.cols.length>1?`<p class="note">Wide item — hangs across columns ${colTxt}; spot counted in column ${t.cols[0]}.</p>`:""}
+   ${!S.ROWS&&t.cols.length>1?`<p class="note">Wide item — hangs across columns ${colTxt}; spot counted in column ${t.cols[0]}.</p>`:""}
    ${note?`<p class="note">${esc(note)}</p>`:""}`;
   draw();
 }
@@ -192,17 +207,21 @@ function search(final){
   hits.sort((a,b)=>b.ex-a.ex||b.end-a.end||(a.sh!==S)-(b.sh!==S));
   if(!hits.length){show(null);$("result").innerHTML=`<p class="msg">No Ace # or UPC matching “${esc(q)}” on any saved shelf.</p>`;return}
   const exact=hits.filter(h=>h.ex);
-  const pick=exact.length===1?exact[0]:(hits.length===1||(final&&!exact.length)?hits[0]:null);
-  const many=exact.length>1?exact:hits;
-  if(!pick||many.length>1)m.innerHTML=many.slice(0,16).map((h,i)=>`<button type="button" data-h="${i}">${esc(h.t.c)}${h.t.u?` · UPC ${esc(h.t.u)}`:""}${SHELVES.length>1?` · ${esc(h.sh.name)}`:""}</button>`).join("");
-  m.onclick=e=>{const b=e.target.closest("[data-h]");if(b)go(many[+b.dataset.h])};
-  if(pick)go(pick);else{show(null);$("result").innerHTML=`<p class="msg">${many.length} items match “${esc(q)}” — tap one above, or keep typing.</p>`}
+  const pick=exact.length?exact[0]:(hits.length===1||final?hits[0]:null);
+  const many=exact.length?exact:hits;
+  const where=h=>h.sh.ROWS?`Row ${(h.sh.rowLabels||[])[h.t.row-1]||h.t.row} · Pos ${h.t.pos}`:`Col ${h.t.cols[0]} · Spot ${h.t.spot}`;
+  if(many.length>1)m.innerHTML=many.slice(0,16).map((h,i)=>`<button type="button" data-h="${i}">${exact.length?"":esc(h.t.c)+" · "}${esc(shortLabel(h.sh))} · ${where(h)}</button>`).join("");
+  m.onclick=e=>{const b=e.target.closest("[data-h]");if(b){go(many[+b.dataset.h]);if(exact.length>1)multi(exact.length)}};
+  if(pick){go(pick);if(exact.length>1)multi(exact.length)}else{show(null);$("result").innerHTML=`<p class="msg">${many.length} items match “${esc(q)}” — tap one above, or keep typing.</p>`}
 }
+function shortLabel(sh){return [sh.name,sh.segment?`Seg ${sh.segment}`:""].filter(Boolean).join(" ")}
+function multi(n){$("result").insertAdjacentHTML("beforeend",`<p class="note">This item is in ${n} places — tap a button above to see each one.</p>`)}
 function go(h){if(h.sh!==S)load(h.sh.id);show(h.t)}
 
 function load(id){S=SHELVES.find(s=>s.id===id)||SHELVES[0];if(!S)return;
   items=S.its;COLS=S.COLS;W=S.size.w;H=S.size.h;$("shelf").value=S.id;
-  $("shelfsub").textContent=`${label(S)} · POG ${S.pog||"—"} · ${items.length} items · ${COLS.length} columns`;
+  $("shelfsub").textContent=`${label(S)} · POG ${S.pog||"—"} · ${items.length} items · ${S.ROWS?S.ROWS.length+" rows":COLS.length+" columns"}`;
+  $("howto").textContent=S.ROWS?"Rows count from the top; positions count from the left. Tap any tag.":"Columns count left → right; spots count down from the top of each column. Tap any tag.";
   try{localStorage.setItem("shelf",S.id)}catch(e){}
   if(location.hash!=="#"+S.id)history.replaceState(null,"","#"+S.id);
   sel=null;draw()}
@@ -234,7 +253,7 @@ function matchScan(raw){const d=raw.replace(/\D/g,"");if(!d)return null;
   for(const sh of SHELVES)for(const t of sh.its){if(d===t.c)return{sh,t,how:"Ace #"};if(t.u&&tails.includes(t.u))return{sh,t,how:"UPC"}}
   for(const sh of SHELVES)for(const t of sh.its){if(t.c.length>=7&&d.includes(t.c))return{sh,t,how:"Ace #"}}
   return null}
-function found(hit,rawTxt){$("matches").innerHTML="";$("q").value=hit.how==="UPC"?hit.t.u:hit.t.c;go(hit);
+function found(hit,rawTxt){$("q").value=hit.how==="UPC"?hit.t.u:hit.t.c;search(true);
   $("result").insertAdjacentHTML("beforeend",`<p class="note">Scanned ${esc(rawTxt)} → matched by ${hit.how}.</p>`);
   try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
   setTimeout(()=>document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"}),50)}

@@ -9,6 +9,7 @@ Live site: deployed by Netlify from the `main` branch. Every push to `main` rede
 - `index.html` – the app. Loads `shelves/index.json`, then every shelf file listed there.
 - `shelves/<id>.json` – one file per shelf segment (format documented in `tools/shelf.py`).
 - `shelves/index.json` – generated list of shelves. Don't edit by hand.
+- `sources/<pog>.py` – transcription source per planogram; run it to regenerate that planogram's shelf files.
 - `tools/shelf.py` – validates all shelf files, formats them, rebuilds `index.json`.
 
 ## Adding a shelf
@@ -21,6 +22,11 @@ Live site: deployed by Netlify from the `main` branch. Every push to `main` rede
 
 ## Coordinates
 
+Shelf-style segments (rows):
+- Row = shelf or hook row, counted top → bottom.
+- Position = counted left → right on that row.
+
+Pegboard-style segments (columns):
 - Column = hook column, counted left → right facing the shelf.
 - Spot = position within the column, counted top → bottom.
 - Items wider than one column report a column range; spot is counted in the leftmost column.
