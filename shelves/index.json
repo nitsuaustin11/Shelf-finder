@@ -1,6 +1,42 @@
 {
  "shelves": [
   {
+   "id": "c1ckrpnr-seg1",
+   "name": "Royal Int/Ext",
+   "pog": "C1CKRPNR",
+   "segment": 1,
+   "location": "",
+   "count": 33,
+   "file": "c1ckrpnr-seg1.json"
+  },
+  {
+   "id": "c1ckrpnr-seg2",
+   "name": "Royal Int/Ext",
+   "pog": "C1CKRPNR",
+   "segment": 2,
+   "location": "",
+   "count": 43,
+   "file": "c1ckrpnr-seg2.json"
+  },
+  {
+   "id": "c1ckrpnr-seg3",
+   "name": "Royal Int/Ext",
+   "pog": "C1CKRPNR",
+   "segment": 3,
+   "location": "",
+   "count": 44,
+   "file": "c1ckrpnr-seg3.json"
+  },
+  {
+   "id": "c1ckrpnr-seg4",
+   "name": "Royal Int/Ext",
+   "pog": "C1CKRPNR",
+   "segment": 4,
+   "location": "",
+   "count": 44,
+   "file": "c1ckrpnr-seg4.json"
+  },
+  {
    "id": "c3inbulr-seg1",
    "name": "LED Bulbs",
    "pog": "C3INBULR",
