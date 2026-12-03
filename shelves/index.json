@@ -37,6 +37,42 @@
    "file": "c3inbulr-seg4.json"
   },
   {
+   "id": "n3avphdc-panel1",
+   "name": "A/V, Phones & Door Chimes",
+   "pog": "N3AVPHDC",
+   "segment": "Panel 1",
+   "location": "",
+   "count": 25,
+   "file": "n3avphdc-panel1.json"
+  },
+  {
+   "id": "n3avphdc-panel2",
+   "name": "A/V, Phones & Door Chimes",
+   "pog": "N3AVPHDC",
+   "segment": "Panel 2",
+   "location": "",
+   "count": 31,
+   "file": "n3avphdc-panel2.json"
+  },
+  {
+   "id": "n3avphdc-seg1",
+   "name": "A/V, Phones & Door Chimes",
+   "pog": "N3AVPHDC",
+   "segment": 1,
+   "location": "",
+   "count": 85,
+   "file": "n3avphdc-seg1.json"
+  },
+  {
+   "id": "n3avphdc-seg2",
+   "name": "A/V, Phones & Door Chimes",
+   "pog": "N3AVPHDC",
+   "segment": 2,
+   "location": "",
+   "count": 115,
+   "file": "n3avphdc-seg2.json"
+  },
+  {
    "id": "s3specbl-seg1",
    "name": "Specialty Bulbs",
    "pog": "S3SPECBL",

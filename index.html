@@ -136,11 +136,13 @@ async function loadAll(){
   const list=await Promise.all(idx.shelves.map(async m=>{try{const r=await fetch("shelves/"+m.file,{cache:"no-cache"});return await r.json()}catch(e){console.warn("shelf failed",m.file);return null}}));
   SHELVES=list.filter(Boolean).map(prep);
 }
-function label(sh){return [sh.location,sh.name,sh.segment?`Seg ${sh.segment}`:""].filter(Boolean).join(" · ")}
+function segTxt(sh){return typeof sh.segment==="number"?`Seg ${sh.segment}`:(sh.segment||"")}
+function label(sh){return [sh.location,sh.name,segTxt(sh)].filter(Boolean).join(" · ")}
 function prep(sh){
   if(sh.layout==="rows"){
     const rows=sh.rows.map(([a,b])=>({y:a,h:b-a}));
     const its=sh.items.map(o=>{const it={c:String(o.ace),u:String(o.upc||""),X:o.x,Y:o.y,w:o.w,h:o.h,cols:[]};
+      if(o.row){it.row=o.row;return it}
       const cy=o.y+o.h/2;let best=0,d=1e9;rows.forEach((r,i)=>{const m=cy<r.y?r.y-cy:cy>r.y+r.h?cy-r.y-r.h:0;if(m<d){d=m;best=i}});it.row=best+1;return it});
     rows.forEach((r,i)=>{const m=its.filter(t=>t.row===i+1).sort((a,b)=>a.X-b.X);m.forEach((t,k)=>{t.pos=k+1;t.of=m.length})});
     return {...sh,ROWS:rows,COLS:[],its}
@@ -167,14 +169,17 @@ function draw(){
   let o=`<defs><pattern id="holes" width="27" height="27" patternUnits="userSpaceOnUse"><circle cx="13.5" cy="13.5" r="3" fill="var(--pegdot)"/></pattern></defs>`;
   o+=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--peg)"/><rect x="0" y="0" width="${W}" height="${H}" fill="url(#holes)"/>`;
   o+=`<rect x="0" y="${H}" width="${W}" height="${BASE-8}" fill="#1a1a1a"/>`;
+  let lastY=-1e9,shift=0;
   if(R)R.forEach((r,i)=>{const on=sel&&sel.row===i+1;const lb=(S.rowLabels||[])[i]||String(i+1);
+    const ly=S.rowLabelAt==="top"?r.y+26:r.y+r.h/2+10;shift=ly-lastY<30?(shift?0:1):0;lastY=ly;const lx=shift?-GUT*.22:-GUT/2;
     o+=`<rect class="colband${on?" on":""}" x="0" y="${r.y}" width="${W}" height="${r.h}"/>`;
-    o+=`<text class="colnum${on?" on":""}" x="${-GUT/2}" y="${r.y+r.h/2+10}" style="font-size:${lb.length>2?20:30}px">${esc(lb)}</text>`});
+    o+=`<text class="colnum${on?" on":""}" x="${lx}" y="${ly}" style="font-size:${lb.length>2?20:30}px">${esc(lb)}</text>`});
   COLS.forEach((c,i)=>{const on=sel&&sel.cols.includes(i+1);
     o+=`<rect class="colband${on?" on":""}" x="${c.x}" y="0" width="${c.w}" height="${H}"/>`;
     o+=`<text class="colnum${on?" on":""}" x="${c.x+c.w/2}" y="-14">${i+1}</text>`});
   items.forEach((t,i)=>{const on=sel===t;const cx=t.X+t.w/2,cy=t.Y+t.h/2;
     o+=`<g class="it${on?" on":""}" data-i="${i}"><rect x="${t.X+2}" y="${t.Y+2}" width="${Math.max(1,t.w-4)}" height="${Math.max(1,t.h-4)}" rx="4"/>${(()=>{const f=Math.max(8,Math.min(17,(t.w-6)/4.3)),g=Math.max(7,f*.82),two=t.u&&t.h>f*2.4;
+      if(!t.c)return `<text x="${cx}" y="${cy}" style="font-size:${f}px">${esc(t.u)}</text>`;
       return `<text x="${cx}" y="${two?cy-f*.6:cy}" style="font-size:${f}px">${esc(t.c)}</text>${two?`<text class="u" x="${cx}" y="${cy+g*.75}" style="font-size:${g}px">${esc(t.u)}</text>`:""}`})()}</g>`});
   if(sel)o+=`<rect class="ring" x="${sel.X-6}" y="${sel.Y-6}" width="${sel.w+12}" height="${sel.h+12}" rx="8"/>`;
   svg.innerHTML=o;svg.classList.toggle("dim",!!sel);
@@ -185,10 +190,10 @@ function show(t){
   sel=t;zoomed=false;const r=$("result");
   if(!t){r.className="result";r.innerHTML=`<p class="msg">Type an Ace # or the last 6 of the UPC, or scan a barcode. Searches every shelf.</p>`;draw();return}
   const colTxt=!t.cols.length?"":t.cols.length>1?`${t.cols[0]}–${t.cols[t.cols.length-1]}`:t.cols[0];
-  const note=(S.notes||{})[t.c];
+  const note=(S.notes||{})[t.c]||(S.notes||{})[t.u];
   r.className="result found";
   r.innerHTML=`<p class="where">${esc(label(S))}</p>
-   <div><div class="k">Ace #</div><div class="v code">${esc(t.c)}</div></div>
+   <div><div class="k">Ace #</div><div class="v code">${esc(t.c||"—")}</div></div>
    <div><div class="k">UPC (last 6)</div><div class="v code">${esc(t.u||"—")}</div></div>
    ${S.ROWS?`<div><div class="k">Row (from top)</div><div class="v">${(S.rowLabels||[])[t.row-1]?esc(S.rowLabels[t.row-1]):`${t.row} <small>of ${S.ROWS.length-(S.rowLabels||[]).filter(Boolean).length}</small>`}</div></div>
    <div><div class="k">Position (from left)</div><div class="v">${t.pos} <small>of ${t.of}</small></div></div>`
@@ -210,11 +215,11 @@ function search(final){
   const pick=exact.length?exact[0]:(hits.length===1||final?hits[0]:null);
   const many=exact.length?exact:hits;
   const where=h=>h.sh.ROWS?`Row ${(h.sh.rowLabels||[])[h.t.row-1]||h.t.row} · Pos ${h.t.pos}`:`Col ${h.t.cols[0]} · Spot ${h.t.spot}`;
-  if(many.length>1)m.innerHTML=many.slice(0,16).map((h,i)=>`<button type="button" data-h="${i}">${exact.length?"":esc(h.t.c)+" · "}${esc(shortLabel(h.sh))} · ${where(h)}</button>`).join("");
+  if(many.length>1)m.innerHTML=many.slice(0,16).map((h,i)=>`<button type="button" data-h="${i}">${exact.length?"":esc(h.t.c||h.t.u)+" · "}${esc(shortLabel(h.sh))} · ${where(h)}</button>`).join("");
   m.onclick=e=>{const b=e.target.closest("[data-h]");if(b){go(many[+b.dataset.h]);if(exact.length>1)multi(exact.length)}};
   if(pick){go(pick);if(exact.length>1)multi(exact.length)}else{show(null);$("result").innerHTML=`<p class="msg">${many.length} items match “${esc(q)}” — tap one above, or keep typing.</p>`}
 }
-function shortLabel(sh){return [sh.name,sh.segment?`Seg ${sh.segment}`:""].filter(Boolean).join(" ")}
+function shortLabel(sh){return [sh.name,segTxt(sh)].filter(Boolean).join(" ")}
 function multi(n){$("result").insertAdjacentHTML("beforeend",`<p class="note">This item is in ${n} places — tap a button above to see each one.</p>`)}
 function go(h){if(h.sh!==S)load(h.sh.id);show(h.t)}
 
@@ -230,7 +235,7 @@ $("shelf").onchange=e=>{load(e.target.value);$("q").value="";$("matches").innerH
 $("q").oninput=()=>search(false);
 $("f").onsubmit=e=>{e.preventDefault();search(true);$("q").blur()};
 $("zoom").onclick=()=>{zoomed=!zoomed;draw()};
-$("svg").onclick=e=>{const g=e.target.closest(".it");if(!g)return;const t=items[+g.dataset.i];$("q").value=t.c;$("matches").innerHTML="";show(t)};
+$("svg").onclick=e=>{const g=e.target.closest(".it");if(!g)return;const t=items[+g.dataset.i];$("q").value=t.c||t.u;$("matches").innerHTML="";show(t)};
 window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(S&&id&&id!==S.id&&SHELVES.some(s=>s.id===id)){load(id);show(null)}});
 
 /* ---- barcode scanning ---- */
