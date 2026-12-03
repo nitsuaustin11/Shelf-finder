@@ -109,6 +109,15 @@
    "file": "n3avphdc-seg2.json"
   },
   {
+   "id": "s1roofgg-seg1",
+   "name": "Roof Repair",
+   "pog": "S1ROOFGG",
+   "segment": 1,
+   "location": "",
+   "count": 26,
+   "file": "s1roofgg-seg1.json"
+  },
+  {
    "id": "s3specbl-seg1",
    "name": "Specialty Bulbs",
    "pog": "S3SPECBL",
@@ -116,6 +125,15 @@
    "location": "",
    "count": 123,
    "file": "s3specbl-seg1.json"
+  },
+  {
+   "id": "tsr1pmca-seg1",
+   "name": "Benjamin Moore Primers",
+   "pog": "TSR1PMCA",
+   "segment": 1,
+   "location": "",
+   "count": 35,
+   "file": "tsr1pmca-seg1.json"
   },
   {
    "id": "tt1efl5g-seg1",
