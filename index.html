@@ -42,8 +42,19 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-o
 .ov video{flex:1;width:100%;height:100%;object-fit:cover;min-height:0}
 .aim{position:absolute;left:8%;right:8%;top:38%;height:22%;border:3px solid var(--hot);border-radius:12px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none}
 .ovbar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(0,0,0,.75);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:17px}
-.ovbtns{display:flex;gap:8px;flex-wrap:wrap}
+.ovbtns{display:flex;gap:8px;flex-wrap:wrap}.ovb[hidden]{display:none}
 .ovb{height:44px;padding:0 16px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;display:inline-flex;align-items:center;cursor:pointer;font:600 16px Barlow,sans-serif}
+.mm{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.mmhead{margin-bottom:8px}.mmhead b{font:700 22px "Barlow Condensed",sans-serif}.mmhead .k{display:block}
+.mmrow{display:flex;gap:8px}.mmrow input{flex:1;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.mmrow button{height:48px;white-space:nowrap}
+.scan.go{background:#16a34a;color:#fff}.scan.go:disabled{opacity:.45;cursor:default}
+.usebtn{grid-column:1/-1;justify-self:start;height:44px}
+.tgtbar{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:rgba(0,0,0,.75);color:#fff;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:17px;z-index:2}
+.tgtbar b{font:700 24px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.flash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;padding:20px}
+.flash #flashbig{font:700 clamp(54px,16vw,110px)/1 "Barlow Condensed",sans-serif}.flash #flashsub{font:600 22px "Barlow Condensed",sans-serif}
+.flash.ok{background:rgba(22,163,74,.88);opacity:1;transition:none}.flash.no{background:rgba(220,38,38,.72);opacity:1;transition:none}.flash.set{background:rgba(37,99,235,.85);opacity:1;transition:none}
 .scan.busy{opacity:.6;pointer-events:none}
 .matches{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;min-height:0}
 .matches button{height:40px;font:600 18px "Barlow Condensed",sans-serif}
@@ -93,9 +104,19 @@ details p,details li{font-size:15px;color:var(--mute)}
   <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v8M10 8v8M12 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>
   <span id="scantxt">Scan barcode</span></button>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<section class="mm" aria-labelledby="mmh">
+  <div class="mmhead"><b id="mmh">Match mode</b> <span class="k">Set the barcode you're looking for, then scan products — green means it's the one.</span></div>
+  <form class="mmrow" id="tgtf" autocomplete="off">
+    <input id="tgt" inputmode="numeric" placeholder="Target # or last 6" aria-label="Target barcode">
+    <button type="button" id="tgtscan">Scan target</button>
+  </form>
+  <button type="button" class="scan go" id="mmstart" disabled>Start matching</button>
+</section>
 <div class="ov" id="ov" hidden>
   <video id="vid" playsinline muted></video>
   <div class="aim"></div>
+  <div class="tgtbar" id="ovtgt" hidden><span>Looking for <b id="ovtgtv"></b></span><span id="ovstats"></span></div>
+  <div class="flash" id="flash"><span id="flashbig"></span><span id="flashsub"></span></div>
   <div class="ovbar"><span id="ovmsg">Starting camera…</span>
     <span class="ovbtns"><button type="button" class="ovb" id="retry" hidden>Try again</button><label class="ovb" id="photoalt" hidden><input type="file" id="cam2" accept="image/*" capture="environment" hidden>Take a photo instead</label>
     <button type="button" class="ovb" id="ovclose">Close</button></span></div>
@@ -201,7 +222,9 @@ function show(t){
    <div><div class="k">Spot (from top)</div><div class="v">${t.spot} <small>of ${t.of}</small></div></div>`}
    <div><div class="k">Height</div><div class="v" style="font-size:28px">${zone(t)}</div></div>
    ${!S.ROWS&&t.cols.length>1?`<p class="note">Wide item — hangs across columns ${colTxt}; spot counted in column ${t.cols[0]}.</p>`:""}
-   ${note?`<p class="note">${esc(note)}</p>`:""}`;
+   ${note?`<p class="note">${esc(note)}</p>`:""}
+   <button type="button" class="usebtn" id="usetgt">Use as match target</button>`;
+  $("usetgt").onclick=()=>{setTarget(t.u||t.c,(t.c?`Ace ${t.c} · `:"")+(t.u?`UPC …${t.u}`:""));$("tgt").scrollIntoView({behavior:"smooth",block:"center"})};
   draw();
 }
 
@@ -262,7 +285,10 @@ function found(hit,rawTxt){$("q").value=hit.how==="UPC"?hit.t.u:hit.t.c;search(t
   $("result").insertAdjacentHTML("beforeend",`<p class="note">Scanned ${esc(rawTxt)} → matched by ${hit.how}.</p>`);
   try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
   setTimeout(()=>document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"}),50)}
-async function fromPhoto(f){if(!f)return;stopLive();
+async function fromPhoto(f){if(!f)return;
+  if(mode!=="find"){try{const url=URL.createObjectURL(f);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+    const got=await decode(img);URL.revokeObjectURL(url);if(got.length)handleCode(got[0],true);else flash("no","Can't read","No barcode found in that photo")}catch(e){flash("no","Error","Scanner couldn't load")}return}
+  stopLive();
   const b=$("scanbtn");b.classList.add("busy");$("scantxt").textContent="Reading barcode…";
   try{const url=URL.createObjectURL(f);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
     const got=await decode(img);URL.revokeObjectURL(url);
@@ -275,9 +301,9 @@ async function fromPhoto(f){if(!f)return;stopLive();
 $("cam").onchange=e=>{const f=e.target.files[0];e.target.value="";fromPhoto(f)};
 $("cam2").onchange=e=>{const f=e.target.files[0];e.target.value="";fromPhoto(f)};
 
-let stream=null,live=false,rdr=null,lastMiss="";
-function stopLive(){live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("vid").srcObject=null;$("ov").hidden=true;document.body.style.overflow=""}
-async function startLive(){
+let stream=null,live=false,rdr=null,lastMiss="",mode="find";
+function stopLive(){live=false;$("flash").className="flash";if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("vid").srcObject=null;$("ov").hidden=true;document.body.style.overflow=""}
+async function startLive(m){mode=typeof m==="string"?m:"find";showTgtBar();
   $("ov").hidden=false;document.body.style.overflow="hidden";$("ovmsg").textContent="Starting camera…";$("photoalt").hidden=true;$("retry").hidden=true;lastMiss="";
   try{
     if(!window.isSecureContext)throw new Error("insecure");
@@ -285,7 +311,7 @@ async function startLive(){
     try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}})}
     catch(e){if(e&&(e.name==="OverconstrainedError"||e.name==="ConstraintNotSatisfiedError"))stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});else throw e}
     const v=$("vid");v.srcObject=stream;await v.play();live=true;
-    $("ovmsg").textContent="Point at a barcode — it scans automatically.";
+    $("ovmsg").textContent=mode==="set"?"Point at the barcode you're looking for.":mode==="match"?"Scan products — green means match.":"Point at a barcode — it scans automatically.";
     const det=("BarcodeDetector" in window)?new BarcodeDetector():null;
     let Z=null;if(!det){Z=await loadZX();rdr=new Z.MultiFormatReader();const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,fmts(Z));rdr.setHints(h)}
     const c=document.createElement("canvas"),g=c.getContext("2d",{willReadFrequently:true});let n=0;
@@ -299,6 +325,7 @@ async function startLive(){
           try{txt=[rdr.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()]}catch(e){}
           rdr.reset()}
       }
+      if(mode!=="find"){for(const t of txt)handleCode(t,false);await new Promise(r=>setTimeout(r,det?120:60));continue}
       for(const t of txt){const hit=matchScan(t);if(hit){stopLive();found(hit,t);return}
         if(t!==lastMiss){lastMiss=t;$("ovmsg").textContent=`Read ${t} — not on a saved shelf. Keep scanning…`}}
       await new Promise(r=>setTimeout(r,det?120:60));
@@ -316,8 +343,44 @@ function camWhy(e){const n=(e&&e.name)||"",m=(e&&e.message)||"";const ios=/iPhon
   if(n==="NotFoundError"||n==="OverconstrainedError")return "No camera was found on this device.";
   if(n==="NotReadableError"||n==="AbortError")return "The camera is busy — close other apps using it, then tap Try again.";
   return "Camera didn't start ("+(n||m||"unknown error")+"). Tap Try again, or take a photo instead."}
-$("scanbtn").onclick=startLive;
-$("retry").onclick=startLive;
+$("scanbtn").onclick=()=>startLive("find");
+$("retry").onclick=()=>startLive(mode);
+
+/* ---- match mode ---- */
+let target=null,checked=0,hits=0,lastCode="",lastAt=0,fTimer=0,actx=null;
+function digits(x){return String(x||"").replace(/\D/g,"")}
+// Same product? Exact match, UPC-A vs EAN-13 (leading zero), or a short code (last 6 / Ace #) that the full barcode ends with (with or without its check digit)
+function sameCode(a,b){a=digits(a);b=digits(b);if(!a||!b)return false;if(a===b)return true;
+  const za=a.replace(/^0+/,""),zb=b.replace(/^0+/,"");if(za&&za===zb)return true;
+  const [s2,l2]=a.length<=b.length?[a,b]:[b,a];
+  return s2.length>=6&&s2.length<11&&s2.length<l2.length&&(l2.endsWith(s2)||l2.slice(0,-1).endsWith(s2))}
+function setTarget(code,lbl){const d=digits(code);if(!d){target=null}else{
+    const on=(()=>{for(const sh of SHELVES)for(const t of sh.its)if((t.u&&sameCode(t.u,d))||(t.c&&d===t.c))return{sh,t};return null})();
+    target={code:d,label:lbl||(on?[on.t.c?`Ace ${on.t.c}`:"",on.t.u?`UPC …${on.t.u}`:"",shortLabel(on.sh)].filter(Boolean).join(" · "):"")}}
+  $("tgt").value=target?target.code:"";$("mmstart").disabled=!target;checked=0;hits=0;
+  $("mmstart").textContent=target?`Start matching ${target.code}`:"Start matching";
+  try{target?localStorage.setItem("target",JSON.stringify(target)):localStorage.removeItem("target")}catch(e){}
+  showTgtBar()}
+function showTgtBar(){const on=mode!=="find";$("ovtgt").hidden=!on;if(!on)return;
+  $("ovtgtv").textContent=target?target.code:"— scan it now —";
+  $("ovstats").textContent=mode==="match"?`Checked ${checked} · Matches ${hits}`:(target&&target.label)||""}
+function beep(ok){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?1320:220;o.type=ok?"sine":"square";
+  g.gain.setValueAtTime(.18,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(ok?.35:.25));o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.4)}catch(e){}}
+function flash(kind,big,sub){const f=$("flash");clearTimeout(fTimer);f.className="flash "+kind;$("flashbig").textContent=big;$("flashsub").textContent=sub||"";
+  fTimer=setTimeout(()=>{f.className="flash"},kind==="ok"?2200:kind==="set"?1400:900)}
+function handleCode(t,force){const now=Date.now();if(!force&&t===lastCode&&now-lastAt<1800)return;lastCode=t;lastAt=now;
+  if(mode==="set"){setTarget(t);mode="match";showTgtBar();flash("set","Target set",t);$("ovmsg").textContent="Scan products — green means match.";try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}return}
+  if(!target)return;checked++;
+  if(sameCode(t,target.code)){hits++;flash("ok","✓ MATCH",t);beep(true);try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}}
+  else{flash("no","✗ Not it",t);beep(false);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+  showTgtBar()}
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
+$("tgtscan").onclick=()=>{unlockAudio();startLive("set")};
+$("mmstart").onclick=()=>{const d=digits($("tgt").value);if(d&&(!target||d!==target.code))setTarget(d);if(!target)return;unlockAudio();checked=0;hits=0;startLive("match")};
+$("tgt").oninput=()=>{const d=digits($("tgt").value);$("mmstart").disabled=d.length<6;$("mmstart").textContent=d.length>=6?`Start matching ${d}`:"Start matching"};
+$("tgt").onchange=()=>setTarget($("tgt").value);
+$("tgtf").onsubmit=e=>{e.preventDefault();setTarget($("tgt").value);$("tgt").blur()};
+try{const sv=JSON.parse(localStorage.getItem("target")||"null");if(sv&&sv.code){target=sv;$("tgt").value=sv.code;$("mmstart").disabled=false;$("mmstart").textContent=`Start matching ${sv.code}`}}catch(e){}
 $("ovclose").onclick=stopLive;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)stopLive()});
 

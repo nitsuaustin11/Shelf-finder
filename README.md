@@ -4,6 +4,13 @@ Look up any item by Ace # or UPC (or scan its barcode) and see exactly where it 
 
 Live site: deployed by Netlify from the `main` branch. Every push to `main` redeploys automatically.
 
+## Match mode
+
+Set a target barcode (scan it, type the full number or its last 6, or tap "Use as match target" on a search result),
+then tap Start matching. The camera keeps scanning: green ✓ MATCH with a high beep when a barcode is the same product,
+red ✗ Not it with a low beep otherwise. A last-6 or Ace # target matches any full barcode ending in it (with or without
+the check digit); UPC-A and EAN-13 forms of the same code match each other.
+
 ## Layout
 
 - `index.html` – the app. Loads `shelves/index.json`, then every shelf file listed there.
