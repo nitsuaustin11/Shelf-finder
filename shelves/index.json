@@ -118,6 +118,24 @@
    "file": "s1roofgg-seg1.json"
   },
   {
+   "id": "s2tbxtbl-seg1",
+   "name": "Toolbelts/Toolboxes",
+   "pog": "S2TBXTBL",
+   "segment": 1,
+   "location": "",
+   "count": 19,
+   "file": "s2tbxtbl-seg1.json"
+  },
+  {
+   "id": "s2tbxtbl-seg2",
+   "name": "Toolbelts/Toolboxes",
+   "pog": "S2TBXTBL",
+   "segment": 2,
+   "location": "",
+   "count": 22,
+   "file": "s2tbxtbl-seg2.json"
+  },
+  {
    "id": "s3specbl-seg1",
    "name": "Specialty Bulbs",
    "pog": "S3SPECBL",
