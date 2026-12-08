@@ -163,6 +163,24 @@
    "file": "s1roofgg-seg1.json"
   },
   {
+   "id": "s2cmpta2-seg1",
+   "name": "Abrasives/Threading Tools",
+   "pog": "S2CMPTA2",
+   "segment": 1,
+   "location": "",
+   "count": 61,
+   "file": "s2cmpta2-seg1.json"
+  },
+  {
+   "id": "s2cmpta2-seg2",
+   "name": "Abrasives/Threading Tools",
+   "pog": "S2CMPTA2",
+   "segment": 2,
+   "location": "",
+   "count": 152,
+   "file": "s2cmpta2-seg2.json"
+  },
+  {
    "id": "s2cmroty-seg1",
    "name": "Hobby Tools/Accessories",
    "pog": "S2CMROTY",
