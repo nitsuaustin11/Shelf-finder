@@ -127,6 +127,24 @@
    "file": "s3specbl-seg1.json"
   },
   {
+   "id": "tsr1otcu-seg1",
+   "name": "Solvents/Thinners",
+   "pog": "TSR1OTCU",
+   "segment": 1,
+   "location": "",
+   "count": 44,
+   "file": "tsr1otcu-seg1.json"
+  },
+  {
+   "id": "tsr1otcu-seg2",
+   "name": "Solvents/Thinners",
+   "pog": "TSR1OTCU",
+   "segment": 2,
+   "location": "",
+   "count": 28,
+   "file": "tsr1otcu-seg2.json"
+  },
+  {
    "id": "tsr1pmca-seg1",
    "name": "Benjamin Moore Primers",
    "pog": "TSR1PMCA",
