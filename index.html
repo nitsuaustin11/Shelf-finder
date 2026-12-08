@@ -44,6 +44,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-o
 .ovbar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(78px + env(safe-area-inset-bottom));background:rgba(0,0,0,.75);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:17px}
 .ovbtns{display:flex;gap:8px;flex-wrap:wrap}.ovb[hidden]{display:none}
 .ovb{height:44px;padding:0 16px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;display:inline-flex;align-items:center;cursor:pointer;font:600 16px Barlow,sans-serif}
+.scan2{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 20px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:700 20px "Barlow Condensed",sans-serif;cursor:pointer}
+.scan2 svg{width:22px;height:22px;flex:none}
+#howto{flex-basis:100%}
 .mm{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .mmhead{margin-bottom:8px}.mmhead b{font:700 22px "Barlow Condensed",sans-serif}.mmhead .k{display:block}
 .mmrow{display:flex;gap:8px}.mmrow input{flex:1;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.04em}
@@ -128,9 +131,10 @@ details p,details li{font-size:15px;color:var(--mute)}
 
 <div class="result" id="result"><p class="msg">Type an Ace # or the last 6 of the UPC, or scan a barcode. Searches every shelf.</p></div>
 
-<div class="bar">
-  <span class="k" id="howto">Tap any tag to see its location.</span>
+<div class="bar" id="bar">
+  <button type="button" class="scan2" id="scanbtn2"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v8M10 8v8M12 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>Scan next</button>
   <span><button id="zoom" type="button">Zoom to item</button></span>
+  <span class="k" id="howto">Tap any tag to see its location.</span>
 </div>
 <div class="board"><svg id="svg" role="img" aria-label="Shelf planogram"></svg></div>
 
@@ -287,7 +291,7 @@ function matchScan(raw){const d=raw.replace(/\D/g,"");if(!d)return null;
 function found(hit,rawTxt){$("q").value=hit.how==="UPC"?hit.t.u:hit.t.c;search(true);
   $("result").insertAdjacentHTML("beforeend",`<p class="note">Scanned ${esc(rawTxt)} → matched by ${hit.how}.</p>`);
   try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
-  setTimeout(()=>document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"}),50)}
+  setTimeout(()=>$("bar").scrollIntoView({behavior:"smooth",block:"start"}),50)}
 async function fromPhoto(f){if(!f)return;
   if(mode!=="find"){try{const url=URL.createObjectURL(f);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
     const got=await decode(img);URL.revokeObjectURL(url);if(got.length)handleCode(got[0],true);else flash("no","Can't read","No barcode found in that photo")}catch(e){flash("no","Error","Scanner couldn't load")}return}
@@ -347,6 +351,7 @@ function camWhy(e){const n=(e&&e.name)||"",m=(e&&e.message)||"";const ios=/iPhon
   if(n==="NotReadableError"||n==="AbortError")return "The camera is busy — close other apps using it, then tap Try again.";
   return "Camera didn't start ("+(n||m||"unknown error")+"). Tap Try again, or take a photo instead."}
 $("scanbtn").onclick=()=>startLive("find");
+$("scanbtn2").onclick=()=>startLive("find");
 $("retry").onclick=()=>startLive(mode);
 
 /* ---- match mode ---- */
