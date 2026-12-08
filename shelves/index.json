@@ -127,6 +127,15 @@
    "file": "s2cmroty-seg1.json"
   },
   {
+   "id": "s2mctlmk-seg1",
+   "name": "Milwaukee/Mechanics Tools",
+   "pog": "S2MCTLMK",
+   "segment": 1,
+   "location": "",
+   "count": 30,
+   "file": "s2mctlmk-seg1.json"
+  },
+  {
    "id": "s2tbxtbl-seg1",
    "name": "Toolbelts/Toolboxes",
    "pog": "S2TBXTBL",
