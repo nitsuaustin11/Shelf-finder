@@ -73,6 +73,51 @@
    "file": "c3inbulr-seg4.json"
   },
   {
+   "id": "n1patchr-seg1",
+   "name": "Drywall/Concrete/Tile Tools & Patch",
+   "pog": "N1PATCHR",
+   "segment": 1,
+   "location": "",
+   "count": 61,
+   "file": "n1patchr-seg1.json"
+  },
+  {
+   "id": "n1patchr-seg2",
+   "name": "Drywall/Concrete/Tile Tools & Patch",
+   "pog": "N1PATCHR",
+   "segment": 2,
+   "location": "",
+   "count": 67,
+   "file": "n1patchr-seg2.json"
+  },
+  {
+   "id": "n1patchr-seg3",
+   "name": "Drywall/Concrete/Tile Tools & Patch",
+   "pog": "N1PATCHR",
+   "segment": 3,
+   "location": "",
+   "count": 40,
+   "file": "n1patchr-seg3.json"
+  },
+  {
+   "id": "n1patchr-seg4",
+   "name": "Drywall/Concrete/Tile Tools & Patch",
+   "pog": "N1PATCHR",
+   "segment": 4,
+   "location": "",
+   "count": 44,
+   "file": "n1patchr-seg4.json"
+  },
+  {
+   "id": "n1patchr-seg5",
+   "name": "Drywall/Concrete/Tile Tools & Patch",
+   "pog": "N1PATCHR",
+   "segment": 5,
+   "location": "",
+   "count": 77,
+   "file": "n1patchr-seg5.json"
+  },
+  {
    "id": "n3avphdc-panel1",
    "name": "A/V, Phones & Door Chimes",
    "pog": "N3AVPHDC",
