@@ -118,6 +118,15 @@
    "file": "s1roofgg-seg1.json"
   },
   {
+   "id": "s2cmroty-seg1",
+   "name": "Hobby Tools/Accessories",
+   "pog": "S2CMROTY",
+   "segment": 1,
+   "location": "",
+   "count": 131,
+   "file": "s2cmroty-seg1.json"
+  },
+  {
    "id": "s2tbxtbl-seg1",
    "name": "Toolbelts/Toolboxes",
    "pog": "S2TBXTBL",
