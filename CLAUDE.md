@@ -1,6 +1,6 @@
 # Shelf Finder – instructions for Claude
 
-Static site on Netlify; every push to `main` deploys. No build step.
+Static site; every push to `main` deploys (each deploy may cost hosting credits — batch changes into as few pushes as possible). No build step.
 
 ## Adding a shelf (the main job here)
 Austin sends two photos of one planogram segment: the Ace # page and the "LAST 6 DIGITS OF THE UPC #" page.

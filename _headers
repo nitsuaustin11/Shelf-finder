@@ -1,0 +1,7 @@
+# Cloudflare Pages (and Netlify) response headers: always revalidate the page and shelf data
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/shelves/*
+  Cache-Control: no-cache

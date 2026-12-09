@@ -2,7 +2,8 @@
 
 Look up any item by Ace # or UPC (or scan its barcode) and see exactly where it hangs on the shelf.
 
-Live site: deployed by Netlify from the `main` branch. Every push to `main` redeploys automatically.
+Live site: deployed from the `main` branch by the host connected to this repo (Cloudflare Pages recommended — 500 free deploys/month;
+Netlify's free plan allows only ~20). Every push to `main` redeploys automatically, so batch shelf updates into one push.
 
 ## Match mode
 
