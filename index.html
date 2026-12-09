@@ -46,7 +46,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-o
 .ovb{height:44px;padding:0 16px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;display:inline-flex;align-items:center;cursor:pointer;font:600 16px Barlow,sans-serif}
 .scan2{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 20px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:700 20px "Barlow Condensed",sans-serif;cursor:pointer}
 .scan2 svg{width:22px;height:22px;flex:none}
-#howto{flex-basis:100%}
+#howto{margin:0 0 6px}
+.bar{margin-bottom:6px}
 .mm{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .mmhead{margin-bottom:8px}.mmhead b{font:700 22px "Barlow Condensed",sans-serif}.mmhead .k{display:block}
 .mmrow{display:flex;gap:8px}.mmrow input{flex:1;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.04em}
@@ -131,10 +132,10 @@ details p,details li{font-size:15px;color:var(--mute)}
 
 <div class="result" id="result"><p class="msg">Type an Ace # or the last 6 of the UPC, or scan a barcode. Searches every shelf.</p></div>
 
+<p class="k" id="howto">Tap any tag to see its location.</p>
 <div class="bar" id="bar">
   <button type="button" class="scan2" id="scanbtn2"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v8M10 8v8M12 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>Scan next</button>
   <span><button id="zoom" type="button">Zoom to item</button></span>
-  <span class="k" id="howto">Tap any tag to see its location.</span>
 </div>
 <div class="board"><svg id="svg" role="img" aria-label="Shelf planogram"></svg></div>
 

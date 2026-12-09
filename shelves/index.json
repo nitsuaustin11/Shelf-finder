@@ -199,6 +199,15 @@
    "file": "s2mctlmk-seg1.json"
   },
   {
+   "id": "s2safety-seg1",
+   "name": "Personal Safety",
+   "pog": "S2SAFETY",
+   "segment": 1,
+   "location": "",
+   "count": 51,
+   "file": "s2safety-seg1.json"
+  },
+  {
    "id": "s2tbxtbl-seg1",
    "name": "Toolbelts/Toolboxes",
    "pog": "S2TBXTBL",
