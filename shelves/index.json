@@ -118,6 +118,51 @@
    "file": "n1patchr-seg5.json"
   },
   {
+   "id": "n2ddcpta-seg1",
+   "name": "Drill/Driving/Cutting Accessories",
+   "pog": "N2DDCPTA",
+   "segment": 1,
+   "location": "",
+   "count": 146,
+   "file": "n2ddcpta-seg1.json"
+  },
+  {
+   "id": "n2ddcpta-seg2",
+   "name": "Drill/Driving/Cutting Accessories",
+   "pog": "N2DDCPTA",
+   "segment": 2,
+   "location": "",
+   "count": 133,
+   "file": "n2ddcpta-seg2.json"
+  },
+  {
+   "id": "n2ddcpta-seg3",
+   "name": "Drill/Driving/Cutting Accessories",
+   "pog": "N2DDCPTA",
+   "segment": 3,
+   "location": "",
+   "count": 120,
+   "file": "n2ddcpta-seg3.json"
+  },
+  {
+   "id": "n2ddcpta-seg4",
+   "name": "Drill/Driving/Cutting Accessories",
+   "pog": "N2DDCPTA",
+   "segment": 4,
+   "location": "",
+   "count": 119,
+   "file": "n2ddcpta-seg4.json"
+  },
+  {
+   "id": "n2ddcpta-seg5",
+   "name": "Drill/Driving/Cutting Accessories",
+   "pog": "N2DDCPTA",
+   "segment": 5,
+   "location": "",
+   "count": 42,
+   "file": "n2ddcpta-seg5.json"
+  },
+  {
    "id": "n3avphdc-panel1",
    "name": "A/V, Phones & Door Chimes",
    "pog": "N3AVPHDC",
