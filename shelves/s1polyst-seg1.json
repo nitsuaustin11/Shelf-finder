@@ -1,0 +1,31 @@
+{
+ "id": "s1polyst-seg1",
+ "name": "Poly Sheeting",
+ "pog": "S1POLYST",
+ "title": "POLY SHEETING 8FT 7FT 16IN NA NATIONAL",
+ "live": "2023-01-20",
+ "segment": 1,
+ "location": "",
+ "layout": "rows",
+ "notes": {"582052": "Two spots: top shelf, and a sliver at the right end of row 2 that extends into Segment 2.", "001744": "Extends into Segment 2.", "543022": "Two spots (rows 3 and 4); both extend into Segment 2.", "912507": "Extends into Segment 2.", "914006": "Extends into Segment 2."},
+ "size": {"w": 1290, "h": 1220},
+ "rowLabels": [],
+ "rows": [[32,170],[188,365],[435,580],[635,780],[840,985],[1045,1200]],
+ "items": [
+  {"ace":"","upc":"582052","x":5,"y":20,"w":390,"h":145,"row":1},
+  {"ace":"","upc":"582090","x":395,"y":32,"w":360,"h":133,"row":1},
+  {"ace":"","upc":"543015","x":758,"y":40,"w":385,"h":130,"row":1},
+  {"ace":"","upc":"001744","x":1143,"y":80,"w":72,"h":85,"row":1},
+  {"ace":"","upc":"001768","x":15,"y":270,"w":850,"h":95,"row":2},
+  {"ace":"","upc":"450016","x":900,"y":188,"w":285,"h":167,"row":2},
+  {"ace":"","upc":"582052","x":1205,"y":180,"w":16,"h":180,"row":2},
+  {"ace":"","upc":"001805","x":25,"y":450,"w":860,"h":130,"row":3},
+  {"ace":"","upc":"543022","x":917,"y":435,"w":323,"h":140,"row":3},
+  {"ace":"","upc":"002048","x":30,"y":690,"w":840,"h":90,"row":4},
+  {"ace":"","upc":"543022","x":895,"y":635,"w":360,"h":140,"row":4},
+  {"ace":"","upc":"002086","x":35,"y":840,"w":905,"h":145,"row":5},
+  {"ace":"","upc":"912507","x":1040,"y":895,"w":230,"h":90,"row":5},
+  {"ace":"","upc":"002192","x":37,"y":1045,"w":878,"h":155,"row":6},
+  {"ace":"","upc":"914006","x":1000,"y":1100,"w":285,"h":100,"row":6}
+ ]
+}

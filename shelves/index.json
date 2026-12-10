@@ -73,6 +73,15 @@
    "file": "c3inbulr-seg4.json"
   },
   {
+   "id": "n1exstar-seg3",
+   "name": "Exterior Stain/Waterproofing",
+   "pog": "N1EXSTAR",
+   "segment": 3,
+   "location": "",
+   "count": 26,
+   "file": "n1exstar-seg3.json"
+  },
+  {
    "id": "n1patchr-seg1",
    "name": "Drywall/Concrete/Tile Tools & Patch",
    "pog": "N1PATCHR",
@@ -116,6 +125,15 @@
    "location": "",
    "count": 77,
    "file": "n1patchr-seg5.json"
+  },
+  {
+   "id": "n1pntbkt-seg1",
+   "name": "Painters Buckets",
+   "pog": "N1PNTBKT",
+   "segment": 1,
+   "location": "",
+   "count": 29,
+   "file": "n1pntbkt-seg1.json"
   },
   {
    "id": "n2ddcpta-seg1",
@@ -199,6 +217,78 @@
    "file": "n3avphdc-seg2.json"
   },
   {
+   "id": "s1applic-seg1",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 1,
+   "location": "",
+   "count": 53,
+   "file": "s1applic-seg1.json"
+  },
+  {
+   "id": "s1applic-seg2",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 2,
+   "location": "",
+   "count": 51,
+   "file": "s1applic-seg2.json"
+  },
+  {
+   "id": "s1applic-seg3",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 3,
+   "location": "",
+   "count": 54,
+   "file": "s1applic-seg3.json"
+  },
+  {
+   "id": "s1applic-seg4",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 4,
+   "location": "",
+   "count": 53,
+   "file": "s1applic-seg4.json"
+  },
+  {
+   "id": "s1applic-seg5",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 5,
+   "location": "",
+   "count": 34,
+   "file": "s1applic-seg5.json"
+  },
+  {
+   "id": "s1drpspy-seg1",
+   "name": "Drop Cloths & Sprayers",
+   "pog": "S1DRPSPY",
+   "segment": 1,
+   "location": "",
+   "count": 31,
+   "file": "s1drpspy-seg1.json"
+  },
+  {
+   "id": "s1polyst-seg1",
+   "name": "Poly Sheeting",
+   "pog": "S1POLYST",
+   "segment": 1,
+   "location": "",
+   "count": 15,
+   "file": "s1polyst-seg1.json"
+  },
+  {
+   "id": "s1polyst-seg2",
+   "name": "Poly Sheeting",
+   "pog": "S1POLYST",
+   "segment": 2,
+   "location": "",
+   "count": 16,
+   "file": "s1polyst-seg2.json"
+  },
+  {
    "id": "s1roofgg-seg1",
    "name": "Roof Repair",
    "pog": "S1ROOFGG",
@@ -278,6 +368,24 @@
    "location": "",
    "count": 123,
    "file": "s3specbl-seg1.json"
+  },
+  {
+   "id": "tnr1cnsp-seg1",
+   "name": "Specialty Paint",
+   "pog": "TNR1CNSP",
+   "segment": 1,
+   "location": "",
+   "count": 23,
+   "file": "tnr1cnsp-seg1.json"
+  },
+  {
+   "id": "tnr1rust-seg1",
+   "name": "Rust Prevention/Small Project Paint",
+   "pog": "TNR1RUST",
+   "segment": 1,
+   "location": "",
+   "count": 58,
+   "file": "tnr1rust-seg1.json"
   },
   {
    "id": "tsr1otcu-seg1",
