@@ -253,6 +253,24 @@
    "file": "n3avphdc-seg2.json"
   },
   {
+   "id": "n3bulkw4-seg1",
+   "name": "Bulk Wire",
+   "pog": "N3BULKW4",
+   "segment": 1,
+   "location": "",
+   "count": 31,
+   "file": "n3bulkw4-seg1.json"
+  },
+  {
+   "id": "n3bulkw4-seg2",
+   "name": "Bulk Wire",
+   "pog": "N3BULKW4",
+   "segment": 2,
+   "location": "",
+   "count": 46,
+   "file": "n3bulkw4-seg2.json"
+  },
+  {
    "id": "n7opeqdw-seg1",
    "name": "DeWalt Outdoor Power Equipment",
    "pog": "N7OPEQDW",
@@ -492,8 +510,35 @@
    "pog": "S3TERMCO",
    "segment": 1,
    "location": "",
-   "count": 161,
+   "count": 164,
    "file": "s3termco-seg1.json"
+  },
+  {
+   "id": "s3termco-seg2",
+   "name": "Wire Connectors/Terminals/Tools",
+   "pog": "S3TERMCO",
+   "segment": 2,
+   "location": "",
+   "count": 113,
+   "file": "s3termco-seg2.json"
+  },
+  {
+   "id": "s3termco-seg3",
+   "name": "Wire Connectors/Terminals/Tools",
+   "pog": "S3TERMCO",
+   "segment": 3,
+   "location": "",
+   "count": 71,
+   "file": "s3termco-seg3.json"
+  },
+  {
+   "id": "tar3fsb5-seg1",
+   "name": "Fuses/Breakers",
+   "pog": "TAR3FSB5",
+   "segment": 1,
+   "location": "",
+   "count": 129,
+   "file": "tar3fsb5-seg1.json"
   },
   {
    "id": "tnr1cnsp-seg1",
@@ -512,6 +557,42 @@
    "location": "",
    "count": 58,
    "file": "tnr1rust-seg1.json"
+  },
+  {
+   "id": "tnr3ebft-seg1",
+   "name": "Electrical Boxes/Fittings",
+   "pog": "TNR3EBFT",
+   "segment": 1,
+   "location": "",
+   "count": 76,
+   "file": "tnr3ebft-seg1.json"
+  },
+  {
+   "id": "tnr3ebft-seg2",
+   "name": "Electrical Boxes/Fittings",
+   "pog": "TNR3EBFT",
+   "segment": 2,
+   "location": "",
+   "count": 79,
+   "file": "tnr3ebft-seg2.json"
+  },
+  {
+   "id": "tnr3ebft-seg3",
+   "name": "Electrical Boxes/Fittings",
+   "pog": "TNR3EBFT",
+   "segment": 3,
+   "location": "",
+   "count": 72,
+   "file": "tnr3ebft-seg3.json"
+  },
+  {
+   "id": "tnr3ebft-seg4",
+   "name": "Electrical Boxes/Fittings",
+   "pog": "TNR3EBFT",
+   "segment": 4,
+   "location": "",
+   "count": 66,
+   "file": "tnr3ebft-seg4.json"
   },
   {
    "id": "tsr1otcu-seg1",
