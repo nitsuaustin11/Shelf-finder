@@ -37,6 +37,24 @@
    "file": "c1ckrpnr-seg4.json"
   },
   {
+   "id": "c2ptlsdw-seg1",
+   "name": "DeWalt Power Tools",
+   "pog": "C2PTLSDW",
+   "segment": 1,
+   "location": "",
+   "count": 48,
+   "file": "c2ptlsdw-seg1.json"
+  },
+  {
+   "id": "c2ptlsdw-seg2",
+   "name": "DeWalt Power Tools",
+   "pog": "C2PTLSDW",
+   "segment": 2,
+   "location": "",
+   "count": 37,
+   "file": "c2ptlsdw-seg2.json"
+  },
+  {
    "id": "c3inbulr-seg1",
    "name": "LED Bulbs",
    "pog": "C3INBULR",
@@ -71,6 +89,24 @@
    "location": "",
    "count": 61,
    "file": "c3inbulr-seg4.json"
+  },
+  {
+   "id": "n1exstar-seg1",
+   "name": "Exterior Stain/Waterproofing",
+   "pog": "N1EXSTAR",
+   "segment": 1,
+   "location": "",
+   "count": 27,
+   "file": "n1exstar-seg1.json"
+  },
+  {
+   "id": "n1exstar-seg2",
+   "name": "Exterior Stain/Waterproofing",
+   "pog": "N1EXSTAR",
+   "segment": 2,
+   "location": "",
+   "count": 23,
+   "file": "n1exstar-seg2.json"
   },
   {
    "id": "n1exstar-seg3",
@@ -217,6 +253,24 @@
    "file": "n3avphdc-seg2.json"
   },
   {
+   "id": "n7opeqdw-seg1",
+   "name": "DeWalt Outdoor Power Equipment",
+   "pog": "N7OPEQDW",
+   "segment": 1,
+   "location": "",
+   "count": 16,
+   "file": "n7opeqdw-seg1.json"
+  },
+  {
+   "id": "n7opeqdw-seg2",
+   "name": "DeWalt Outdoor Power Equipment",
+   "pog": "N7OPEQDW",
+   "segment": 2,
+   "location": "",
+   "count": 25,
+   "file": "n7opeqdw-seg2.json"
+  },
+  {
    "id": "s1applic-seg1",
    "name": "Paint Applicators (Purdy)",
    "pog": "S1APPLIC",
@@ -298,6 +352,51 @@
    "file": "s1roofgg-seg1.json"
   },
   {
+   "id": "s1sprypr-seg1",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 1,
+   "location": "",
+   "count": 60,
+   "file": "s1sprypr-seg1.json"
+  },
+  {
+   "id": "s1sprypr-seg2",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 2,
+   "location": "",
+   "count": 63,
+   "file": "s1sprypr-seg2.json"
+  },
+  {
+   "id": "s1sprypr-seg3",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 3,
+   "location": "",
+   "count": 88,
+   "file": "s1sprypr-seg3.json"
+  },
+  {
+   "id": "s1sprypr-seg4",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 4,
+   "location": "",
+   "count": 81,
+   "file": "s1sprypr-seg4.json"
+  },
+  {
+   "id": "s1sprypr-seg5",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 5,
+   "location": "",
+   "count": 62,
+   "file": "s1sprypr-seg5.json"
+  },
+  {
    "id": "s2cmpta2-seg1",
    "name": "Abrasives/Threading Tools",
    "pog": "S2CMPTA2",
@@ -323,6 +422,24 @@
    "location": "",
    "count": 131,
    "file": "s2cmroty-seg1.json"
+  },
+  {
+   "id": "s2cmutlr-seg1",
+   "name": "Levels/Marking/Precision Tools",
+   "pog": "S2CMUTLR",
+   "segment": 1,
+   "location": "",
+   "count": 90,
+   "file": "s2cmutlr-seg1.json"
+  },
+  {
+   "id": "s2cmutlr-seg2",
+   "name": "Levels/Marking/Precision Tools",
+   "pog": "S2CMUTLR",
+   "segment": 2,
+   "location": "",
+   "count": 61,
+   "file": "s2cmutlr-seg2.json"
   },
   {
    "id": "s2mctlmk-seg1",
@@ -368,6 +485,15 @@
    "location": "",
    "count": 123,
    "file": "s3specbl-seg1.json"
+  },
+  {
+   "id": "s3termco-seg1",
+   "name": "Wire Connectors/Terminals/Tools",
+   "pog": "S3TERMCO",
+   "segment": 1,
+   "location": "",
+   "count": 161,
+   "file": "s3termco-seg1.json"
   },
   {
    "id": "tnr1cnsp-seg1",
