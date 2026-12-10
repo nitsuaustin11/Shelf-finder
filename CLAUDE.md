@@ -1,6 +1,12 @@
 # Shelf Finder – instructions for Claude
 
-Static site; every push to `main` deploys (each deploy may cost hosting credits — batch changes into as few pushes as possible). No build step.
+Static site; every push to `main` deploys on Netlify and costs hosting credits. No build step.
+
+## Branches — READ FIRST
+- New shelves go on the `pending` branch: `git fetch origin pending && git checkout pending`.
+- Commit with `[skip netlify]` in the message and push only `pending` (`git push origin pending`). If the push is rejected, `git pull --rebase origin pending` and push again.
+- NEVER push to `main` or merge into `main` unless Austin says "publish". Publish = `git checkout main && git pull && git merge --no-ff pending -m "Publish shelves"` (no skip tag), run `python3 tools/shelf.py`, push `main` once, then `git checkout pending && git merge main && git push origin pending`.
+- Full guide: https://claude.ai/artifact/3jWKViZHDPNeb8VxHsaAGT
 
 ## Adding a shelf (the main job here)
 Austin sends two photos of one planogram segment: the Ace # page and the "LAST 6 DIGITS OF THE UPC #" page.
@@ -12,7 +18,10 @@ Austin sends two photos of one planogram segment: the Ace # page and the "LAST 6
    Irregular pegboards (see `sources/n3avphdc.py`): give each item an explicit `row` = hook row by hook height, top to bottom, and set `"rowLabelAt": "top"`.
    UPC-only sections are fine (Austin may skip the Ace page): leave `ace` empty. When an Ace page comes later, add the Ace numbers to the same source lines.
    Ace page with a different shape or rotation: rotate it upright, then match each Ace box to the UPC box at the same position.
+   Shared row builder: `sources/_rows.py` `build(sid, meta, frame, rows, notes, strips=...)`; see `sources/n2ddcpta.py` for an `even()` helper (evenly spaced runs of equal tags), trays, and stacked bins.
+   Thin edge strips (sign/label holders cut by the page edge): piece the number together from both neighbouring pages, list it in both files, put it in `strips` so it doesn't stretch row bands.
+   One script per POG. If more segments of an existing POG arrive later, add them to that POG's script.
 6. Items that straddle two segments appear on both pages: keep them in both files with an "Extends into/in from Segment N" note. Repeated facings of one item stay as separate entries.
-7. Run `python3 tools/shelf.py` — fix every ERROR, review warnings — then commit and push to `main`.
+7. Run `python3 tools/shelf.py` — fix every ERROR, review warnings — then commit (with `[skip netlify]`) and push to `pending`.
 8. Tell Austin which numbers were hard to read, and flag every assumption.
 Format of a shelf file is documented at the top of `tools/shelf.py`. Don't edit `shelves/index.json` by hand.
