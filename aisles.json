@@ -1,0 +1,13 @@
+{
+ "_about": "Aisle groups for the Freight tool. Each group = shelves (by POG) that sit in the same aisle. A POG not listed here becomes its own group named after the shelf. Edit by hand; tools/shelf.py warns about POGs that aren't listed.",
+ "groups": [
+  {"name": "Paint & Primer", "pogs": ["C1CKRPNR", "TT1EFL5G", "TSR1PMCA"]},
+  {"name": "Stain, Solvents & Specialty Paint", "pogs": ["N1EXSTAR", "TSR1OTCU", "TNR1CNSP", "TNR1RUST", "S1SPRYPR", "S1ROOFGG"]},
+  {"name": "Paint Sundries & Patch", "pogs": ["S1APPLIC", "S1DRPSPY", "S1POLYST", "N1PNTBKT", "N1PATCHR"]},
+  {"name": "Power Tools & Accessories", "pogs": ["C2PTLSDW", "N2DDCPTA", "S2CMPTA2", "S2CMROTY"]},
+  {"name": "Hand Tools & Safety", "pogs": ["S2CMUTLR", "S2MCTLMK", "S2SAFETY", "S2TBXTBL"]},
+  {"name": "Lighting & A/V", "pogs": ["C3INBULR", "S3SPECBL", "N3AVPHDC"]},
+  {"name": "Electrical", "pogs": ["N3BULKW4", "S3TERMCO", "TAR3FSB5", "TNR3EBFT"]},
+  {"name": "Outdoor Power Equipment", "pogs": ["N7OPEQDW"]}
+ ]
+}

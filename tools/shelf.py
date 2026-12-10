@@ -115,6 +115,12 @@ def main():
     for u, w in upc_where.items():
         if len(set(w)) > 1:
             print(f"note  UPC {u} appears on several shelves: {', '.join(w)}")
+    try:
+        grouped = {p for g in json.load(open(os.path.join(ROOT, "..", "aisles.json")))["groups"] for p in g["pogs"]}
+        for p in sorted({x["pog"] for x in index if x["pog"]} - grouped):
+            print(f"warn  POG {p} isn't in aisles.json (Freight tool will give it its own group)")
+    except (OSError, ValueError, KeyError) as e:
+        print(f"warn  aisles.json unreadable: {e}")
     if not CHECK:
         json.dump({"shelves": index}, open(os.path.join(ROOT, "index.json"), "w"), indent=1)
         open(os.path.join(ROOT, "index.json"), "a").write("\n")

@@ -25,3 +25,6 @@ Austin sends two photos of one planogram segment: the Ace # page and the "LAST 6
 7. Run `python3 tools/shelf.py` — fix every ERROR, review warnings — then commit (with `[skip netlify]`) and push to `pending`.
 8. Tell Austin which numbers were hard to read, and flag every assumption.
 Format of a shelf file is documented at the top of `tools/shelf.py`. Don't edit `shelves/index.json` by hand.
+
+## Aisle groups (Freight tool)
+`aisles.json` maps each POG to an aisle group (shelves that sit in the same aisle). When you add a NEW POG, add it to the best-fitting group (POG department digit helps: 1 = paint, 2 = tools, 3 = electrical, 7 = outdoor power), or create a new group if nothing fits. `tools/shelf.py` warns about POGs that aren't listed. Mention the group you picked in your report so Austin can correct it.
