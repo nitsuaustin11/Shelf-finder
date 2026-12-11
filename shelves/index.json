@@ -37,6 +37,24 @@
    "file": "c1ckrpnr-seg4.json"
   },
   {
+   "id": "c2ptlsdw-seg1",
+   "name": "DeWalt Power Tools",
+   "pog": "C2PTLSDW",
+   "segment": 1,
+   "location": "",
+   "count": 48,
+   "file": "c2ptlsdw-seg1.json"
+  },
+  {
+   "id": "c2ptlsdw-seg2",
+   "name": "DeWalt Power Tools",
+   "pog": "C2PTLSDW",
+   "segment": 2,
+   "location": "",
+   "count": 37,
+   "file": "c2ptlsdw-seg2.json"
+  },
+  {
    "id": "c3inbulr-seg1",
    "name": "LED Bulbs",
    "pog": "C3INBULR",
@@ -71,6 +89,33 @@
    "location": "",
    "count": 61,
    "file": "c3inbulr-seg4.json"
+  },
+  {
+   "id": "n1exstar-seg1",
+   "name": "Exterior Stain/Waterproofing",
+   "pog": "N1EXSTAR",
+   "segment": 1,
+   "location": "",
+   "count": 27,
+   "file": "n1exstar-seg1.json"
+  },
+  {
+   "id": "n1exstar-seg2",
+   "name": "Exterior Stain/Waterproofing",
+   "pog": "N1EXSTAR",
+   "segment": 2,
+   "location": "",
+   "count": 23,
+   "file": "n1exstar-seg2.json"
+  },
+  {
+   "id": "n1exstar-seg3",
+   "name": "Exterior Stain/Waterproofing",
+   "pog": "N1EXSTAR",
+   "segment": 3,
+   "location": "",
+   "count": 26,
+   "file": "n1exstar-seg3.json"
   },
   {
    "id": "n1patchr-seg1",
@@ -116,6 +161,15 @@
    "location": "",
    "count": 77,
    "file": "n1patchr-seg5.json"
+  },
+  {
+   "id": "n1pntbkt-seg1",
+   "name": "Painters Buckets",
+   "pog": "N1PNTBKT",
+   "segment": 1,
+   "location": "",
+   "count": 29,
+   "file": "n1pntbkt-seg1.json"
   },
   {
    "id": "n2ddcpta-seg1",
@@ -199,6 +253,114 @@
    "file": "n3avphdc-seg2.json"
   },
   {
+   "id": "n3bulkw4-seg1",
+   "name": "Bulk Wire",
+   "pog": "N3BULKW4",
+   "segment": 1,
+   "location": "",
+   "count": 31,
+   "file": "n3bulkw4-seg1.json"
+  },
+  {
+   "id": "n3bulkw4-seg2",
+   "name": "Bulk Wire",
+   "pog": "N3BULKW4",
+   "segment": 2,
+   "location": "",
+   "count": 46,
+   "file": "n3bulkw4-seg2.json"
+  },
+  {
+   "id": "n7opeqdw-seg1",
+   "name": "DeWalt Outdoor Power Equipment",
+   "pog": "N7OPEQDW",
+   "segment": 1,
+   "location": "",
+   "count": 16,
+   "file": "n7opeqdw-seg1.json"
+  },
+  {
+   "id": "n7opeqdw-seg2",
+   "name": "DeWalt Outdoor Power Equipment",
+   "pog": "N7OPEQDW",
+   "segment": 2,
+   "location": "",
+   "count": 25,
+   "file": "n7opeqdw-seg2.json"
+  },
+  {
+   "id": "s1applic-seg1",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 1,
+   "location": "",
+   "count": 53,
+   "file": "s1applic-seg1.json"
+  },
+  {
+   "id": "s1applic-seg2",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 2,
+   "location": "",
+   "count": 51,
+   "file": "s1applic-seg2.json"
+  },
+  {
+   "id": "s1applic-seg3",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 3,
+   "location": "",
+   "count": 54,
+   "file": "s1applic-seg3.json"
+  },
+  {
+   "id": "s1applic-seg4",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 4,
+   "location": "",
+   "count": 53,
+   "file": "s1applic-seg4.json"
+  },
+  {
+   "id": "s1applic-seg5",
+   "name": "Paint Applicators (Purdy)",
+   "pog": "S1APPLIC",
+   "segment": 5,
+   "location": "",
+   "count": 34,
+   "file": "s1applic-seg5.json"
+  },
+  {
+   "id": "s1drpspy-seg1",
+   "name": "Drop Cloths & Sprayers",
+   "pog": "S1DRPSPY",
+   "segment": 1,
+   "location": "",
+   "count": 31,
+   "file": "s1drpspy-seg1.json"
+  },
+  {
+   "id": "s1polyst-seg1",
+   "name": "Poly Sheeting",
+   "pog": "S1POLYST",
+   "segment": 1,
+   "location": "",
+   "count": 15,
+   "file": "s1polyst-seg1.json"
+  },
+  {
+   "id": "s1polyst-seg2",
+   "name": "Poly Sheeting",
+   "pog": "S1POLYST",
+   "segment": 2,
+   "location": "",
+   "count": 16,
+   "file": "s1polyst-seg2.json"
+  },
+  {
    "id": "s1roofgg-seg1",
    "name": "Roof Repair",
    "pog": "S1ROOFGG",
@@ -206,6 +368,51 @@
    "location": "",
    "count": 26,
    "file": "s1roofgg-seg1.json"
+  },
+  {
+   "id": "s1sprypr-seg1",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 1,
+   "location": "",
+   "count": 60,
+   "file": "s1sprypr-seg1.json"
+  },
+  {
+   "id": "s1sprypr-seg2",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 2,
+   "location": "",
+   "count": 63,
+   "file": "s1sprypr-seg2.json"
+  },
+  {
+   "id": "s1sprypr-seg3",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 3,
+   "location": "",
+   "count": 88,
+   "file": "s1sprypr-seg3.json"
+  },
+  {
+   "id": "s1sprypr-seg4",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 4,
+   "location": "",
+   "count": 81,
+   "file": "s1sprypr-seg4.json"
+  },
+  {
+   "id": "s1sprypr-seg5",
+   "name": "Spray Paint",
+   "pog": "S1SPRYPR",
+   "segment": 5,
+   "location": "",
+   "count": 62,
+   "file": "s1sprypr-seg5.json"
   },
   {
    "id": "s2cmpta2-seg1",
@@ -233,6 +440,24 @@
    "location": "",
    "count": 131,
    "file": "s2cmroty-seg1.json"
+  },
+  {
+   "id": "s2cmutlr-seg1",
+   "name": "Levels/Marking/Precision Tools",
+   "pog": "S2CMUTLR",
+   "segment": 1,
+   "location": "",
+   "count": 90,
+   "file": "s2cmutlr-seg1.json"
+  },
+  {
+   "id": "s2cmutlr-seg2",
+   "name": "Levels/Marking/Precision Tools",
+   "pog": "S2CMUTLR",
+   "segment": 2,
+   "location": "",
+   "count": 61,
+   "file": "s2cmutlr-seg2.json"
   },
   {
    "id": "s2mctlmk-seg1",
@@ -271,6 +496,24 @@
    "file": "s2tbxtbl-seg2.json"
   },
   {
+   "id": "s2wdvccm-seg1",
+   "name": "Craftsman/Wet-Dry Vacs/Compressors",
+   "pog": "S2WDVCCM",
+   "segment": 1,
+   "location": "",
+   "count": 39,
+   "file": "s2wdvccm-seg1.json"
+  },
+  {
+   "id": "s2wdvccm-seg2",
+   "name": "Craftsman/Wet-Dry Vacs/Compressors",
+   "pog": "S2WDVCCM",
+   "segment": 2,
+   "location": "",
+   "count": 65,
+   "file": "s2wdvccm-seg2.json"
+  },
+  {
    "id": "s3specbl-seg1",
    "name": "Specialty Bulbs",
    "pog": "S3SPECBL",
@@ -278,6 +521,96 @@
    "location": "",
    "count": 123,
    "file": "s3specbl-seg1.json"
+  },
+  {
+   "id": "s3termco-seg1",
+   "name": "Wire Connectors/Terminals/Tools",
+   "pog": "S3TERMCO",
+   "segment": 1,
+   "location": "",
+   "count": 164,
+   "file": "s3termco-seg1.json"
+  },
+  {
+   "id": "s3termco-seg2",
+   "name": "Wire Connectors/Terminals/Tools",
+   "pog": "S3TERMCO",
+   "segment": 2,
+   "location": "",
+   "count": 113,
+   "file": "s3termco-seg2.json"
+  },
+  {
+   "id": "s3termco-seg3",
+   "name": "Wire Connectors/Terminals/Tools",
+   "pog": "S3TERMCO",
+   "segment": 3,
+   "location": "",
+   "count": 71,
+   "file": "s3termco-seg3.json"
+  },
+  {
+   "id": "tar3fsb5-seg1",
+   "name": "Fuses/Breakers",
+   "pog": "TAR3FSB5",
+   "segment": 1,
+   "location": "",
+   "count": 129,
+   "file": "tar3fsb5-seg1.json"
+  },
+  {
+   "id": "tnr1cnsp-seg1",
+   "name": "Specialty Paint",
+   "pog": "TNR1CNSP",
+   "segment": 1,
+   "location": "",
+   "count": 23,
+   "file": "tnr1cnsp-seg1.json"
+  },
+  {
+   "id": "tnr1rust-seg1",
+   "name": "Rust Prevention/Small Project Paint",
+   "pog": "TNR1RUST",
+   "segment": 1,
+   "location": "",
+   "count": 58,
+   "file": "tnr1rust-seg1.json"
+  },
+  {
+   "id": "tnr3ebft-seg1",
+   "name": "Electrical Boxes/Fittings",
+   "pog": "TNR3EBFT",
+   "segment": 1,
+   "location": "",
+   "count": 76,
+   "file": "tnr3ebft-seg1.json"
+  },
+  {
+   "id": "tnr3ebft-seg2",
+   "name": "Electrical Boxes/Fittings",
+   "pog": "TNR3EBFT",
+   "segment": 2,
+   "location": "",
+   "count": 79,
+   "file": "tnr3ebft-seg2.json"
+  },
+  {
+   "id": "tnr3ebft-seg3",
+   "name": "Electrical Boxes/Fittings",
+   "pog": "TNR3EBFT",
+   "segment": 3,
+   "location": "",
+   "count": 72,
+   "file": "tnr3ebft-seg3.json"
+  },
+  {
+   "id": "tnr3ebft-seg4",
+   "name": "Electrical Boxes/Fittings",
+   "pog": "TNR3EBFT",
+   "segment": 4,
+   "location": "",
+   "count": 66,
+   "file": "tnr3ebft-seg4.json"
   },
   {
    "id": "tsr1otcu-seg1",

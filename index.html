@@ -93,14 +93,54 @@ summary{cursor:pointer;font-weight:600}
 .load{padding:30px 0;color:var(--mute)}
 .where{grid-column:1/-1;font-weight:600;margin:0}
 details p,details li{font-size:15px;color:var(--mute)}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 0 10px;margin:0 0 6px;background:var(--bg)}
+.tabs button{height:52px;padding:0 6px;border-radius:12px;font:700 20px/1 "Barlow Condensed",sans-serif}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tool[hidden]{display:none}
+.shelfpick{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:end;justify-content:space-between;margin-bottom:10px}
+.shelfpick select{max-width:100%}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.frow select{flex:1;min-width:160px;height:48px;font:600 20px "Barlow Condensed",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:2px 4px 2px 12px;border-radius:19px;background:var(--hot);color:#fff;font:600 18px/1.1 "Barlow Condensed",sans-serif}
+.chip button{height:30px;width:30px;padding:0;border-radius:15px;border:0;background:rgba(0,0,0,.22);color:#fff;font-size:15px}
+.chip.empty{background:transparent;color:var(--mute);border:1px dashed var(--line);padding-right:12px}
+.addg{display:flex;gap:8px;margin-bottom:4px}.addg select{flex:1;height:44px}
+.fres{margin:12px 0}
+.verdict{grid-column:1/-1;font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.verdict.ok{color:#16a34a}.verdict.other{color:#2563eb}.verdict.new{color:#ea580c}.verdict.no{color:#dc2626}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.acts .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.flist{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.flist th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.flist td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.flist td b{font:700 19px "Barlow Condensed",sans-serif}
+.flist button{height:34px;padding:0 10px}
+.others{margin-top:14px}.others li{margin:4px 0}
+.flash.warn{background:rgba(234,88,12,.9);opacity:1;transition:none}
+.fdec{position:absolute;z-index:4;left:12px;right:12px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.88);color:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.fdec[hidden]{display:none}
+.fdec b{font:700 30px/1.1 "Barlow Condensed",sans-serif;color:#fdba74}
+.fdec button{height:52px;border-radius:12px;font:700 20px "Barlow Condensed",sans-serif;border:1px solid #fff;background:transparent;color:#fff}
+.fdec button.pri{background:#ea580c;border-color:#ea580c}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div><h1>Shelf finder</h1><div class="sub" id="shelfsub">Loading shelves…</div></div>
-  <label class="k">Shelf<br><select id="shelf"></select></label>
+  <div><h1>Shelf finder</h1><div class="sub" id="totals">Loading shelves…</div></div>
 </header>
+<nav class="tabs" role="tablist" aria-label="Tools">
+  <button type="button" role="tab" id="tab-find" aria-controls="t-find" aria-selected="true">Find item</button>
+  <button type="button" role="tab" id="tab-match" aria-controls="t-match" aria-selected="false">Match</button>
+  <button type="button" role="tab" id="tab-freight" aria-controls="t-freight" aria-selected="false">Freight</button>
+</nav>
+
+<section class="tool" id="t-find" role="tabpanel" aria-labelledby="tab-find">
+<div class="shelfpick">
+  <div class="sub" id="shelfsub">Loading shelves…</div>
+  <label class="k">Shelf<br><select id="shelf"></select></label>
+</div>
 
 <form class="search" id="f" autocomplete="off">
   <input id="q" inputmode="numeric" placeholder="Ace # or UPC" aria-label="Ace number or UPC">
@@ -110,24 +150,8 @@ details p,details li{font-size:15px;color:var(--mute)}
   <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v8M10 8v8M12 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>
   <span id="scantxt">Scan barcode</span></button>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<section class="mm" aria-labelledby="mmh">
-  <div class="mmhead"><b id="mmh">Match mode</b> <span class="k">Set the barcode you're looking for, then scan products — green means it's the one.</span></div>
-  <form class="mmrow" id="tgtf" autocomplete="off">
-    <input id="tgt" inputmode="numeric" placeholder="Target # or last 6" aria-label="Target barcode">
-    <button type="button" id="tgtscan">Scan target</button>
-  </form>
-  <button type="button" class="scan go" id="mmstart" disabled>Start matching</button>
-</section>
-<div class="ov" id="ov" hidden>
-  <video id="vid" playsinline muted></video>
-  <div class="aim"></div>
-  <div class="tgtbar" id="ovtgt" hidden><span>Looking for <b id="ovtgtv"></b></span><span id="ovstats"></span></div>
-  <div class="flash" id="flash"><span id="flashbig"></span><span id="flashsub"></span></div>
-  <div class="ovbar"><span id="ovmsg">Starting camera…</span>
-    <span class="ovbtns"><button type="button" class="ovb" id="retry" hidden>Try again</button><label class="ovb" id="photoalt" hidden><input type="file" id="cam2" accept="image/*" capture="environment" hidden>Take a photo instead</label>
-    </span></div>
-  <button type="button" class="ovx" id="ovclose" aria-label="Close camera">✕ Close</button>
-</div>
+
+
 <div class="matches" id="matches"></div>
 
 <div class="result" id="result"><p class="msg">Type an Ace # or the last 6 of the UPC, or scan a barcode. Searches every shelf.</p></div>
@@ -150,6 +174,53 @@ details p,details li{font-size:15px;color:var(--mute)}
     <li>Each shelf's Ace # and UPC are paired by identical position on the two planogram pages.</li>
   </ul>
 </details>
+</section>
+
+<section class="tool" id="t-match" role="tabpanel" aria-labelledby="tab-match" hidden>
+<div class="mm" aria-labelledby="mmh">
+  <div class="mmhead"><b id="mmh">Match mode</b> <span class="k">Set the barcode you're looking for, then scan products — green means it's the one.</span></div>
+  <form class="mmrow" id="tgtf" autocomplete="off">
+    <input id="tgt" inputmode="numeric" placeholder="Target # or last 6" aria-label="Target barcode">
+    <button type="button" id="tgtscan">Scan target</button>
+  </form>
+  <button type="button" class="scan go" id="mmstart" disabled>Start matching</button>
+</div>
+</section>
+<section class="tool" id="t-freight" role="tabpanel" aria-labelledby="tab-freight" hidden>
+  <p class="k" style="margin:0 0 8px">Scan products from the back. Each scan says which freight cart it goes on, based on the aisle group of its shelf.</p>
+  <div class="frow">
+    <label class="k" style="flex:1">Building<br><select id="fsel" aria-label="Freight being built"></select></label>
+    <button type="button" id="fnew" style="align-self:end;height:48px">+ New freight</button>
+  </div>
+  <div class="chips" id="fgroups"></div>
+  <div class="addg"><select id="fgadd" aria-label="Add an aisle group to this freight"></select><button type="button" id="fgaddb">Add group</button></div>
+  <button type="button" class="scan" id="fscan">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8v8M10 8v8M12 8v8M15 8v8M17 8v8" stroke="currentColor" stroke-width="1.6"/></svg>
+    <span>Scan products</span></button>
+  <form class="mmrow" id="ff" autocomplete="off" style="margin-top:10px">
+    <input id="fq" inputmode="numeric" placeholder="or type Ace # / UPC" aria-label="Ace number or UPC">
+    <button type="submit">Check</button>
+  </form>
+  <div class="result fres" id="fres"><p class="msg">Scan or type a product. If its aisle group isn't on a freight yet, you can add it.</p></div>
+  <div id="fitems"></div>
+  <div class="others" id="fothers"></div>
+  <details>
+    <summary>Manage this freight</summary>
+    <p class="frow" style="margin-top:10px"><button type="button" id="fren">Rename</button><button type="button" id="fclear">Clear scanned items</button><button type="button" id="fdel">Delete freight</button></p>
+    <p>Aisle groups come from the shelves' planograms (aisles.json). Freights are saved on this phone only.</p>
+  </details>
+</section>
+<div class="ov" id="ov" hidden>
+  <video id="vid" playsinline muted></video>
+  <div class="aim"></div>
+  <div class="tgtbar" id="ovtgt" hidden><span>Looking for <b id="ovtgtv"></b></span><span id="ovstats"></span></div>
+  <div class="fdec" id="fdec" hidden><b id="fdecbig"></b><span id="fdecsub"></span><button type="button" class="pri" id="fdecadd"></button><button type="button" id="fdecnew">Start a new freight for it</button><button type="button" id="fdecskip">Skip</button></div>
+  <div class="flash" id="flash"><span id="flashbig"></span><span id="flashsub"></span></div>
+  <div class="ovbar"><span id="ovmsg">Starting camera…</span>
+    <span class="ovbtns"><button type="button" class="ovb" id="retry" hidden>Try again</button><label class="ovb" id="photoalt" hidden><input type="file" id="cam2" accept="image/*" capture="environment" hidden>Take a photo instead</label>
+    </span></div>
+  <button type="button" class="ovx" id="ovclose" aria-label="Close camera">✕ Close</button>
+</div>
 </div>
 
 <script>
@@ -157,13 +228,14 @@ details p,details li{font-size:15px;color:var(--mute)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const HEAD=50,BASE=50,PAD=10,GUT=56;
-let SHELVES=[],S=null,items=[],COLS=[],W=0,H=0,zoomed=false,sel=null;
+let AISLES=[],SHELVES=[],S=null,items=[],COLS=[],W=0,H=0,zoomed=false,sel=null;
 
 /* shelf data: shelves/index.json lists files; each file = {id,name,pog,segment,location,size{w,h},columns[[x1,x2]],items[{ace,upc,x,y,w,h}],notes{}} */
 async function loadAll(){
   const idx=await (await fetch("shelves/index.json",{cache:"no-cache"})).json();
   const list=await Promise.all(idx.shelves.map(async m=>{try{const r=await fetch("shelves/"+m.file,{cache:"no-cache"});return await r.json()}catch(e){console.warn("shelf failed",m.file);return null}}));
   SHELVES=list.filter(Boolean).map(prep);
+  try{const a=await (await fetch("aisles.json",{cache:"no-cache"})).json();AISLES=a.groups||[]}catch(e){AISLES=[]}
 }
 function segTxt(sh){return typeof sh.segment==="number"?`Seg ${sh.segment}`:(sh.segment||"")}
 function label(sh){return [sh.location,sh.name,segTxt(sh)].filter(Boolean).join(" · ")}
@@ -232,7 +304,7 @@ function show(t){
    ${!S.ROWS&&t.cols.length>1?`<p class="note">Wide item — hangs across columns ${colTxt}; spot counted in column ${t.cols[0]}.</p>`:""}
    ${note?`<p class="note">${esc(note)}</p>`:""}
    <button type="button" class="usebtn" id="usetgt">Use as match target</button>`;
-  $("usetgt").onclick=()=>{setTarget(t.u||t.c,(t.c?`Ace ${t.c} · `:"")+(t.u?`UPC …${t.u}`:""));$("tgt").scrollIntoView({behavior:"smooth",block:"center"})};
+  $("usetgt").onclick=()=>{setTarget(t.u||t.c,(t.c?`Ace ${t.c} · `:"")+(t.u?`UPC …${t.u}`:""));tab("match")};
   draw();
 }
 
@@ -319,7 +391,7 @@ async function startLive(m){mode=typeof m==="string"?m:"find";showTgtBar();
     try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}})}
     catch(e){if(e&&(e.name==="OverconstrainedError"||e.name==="ConstraintNotSatisfiedError"))stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});else throw e}
     const v=$("vid");v.srcObject=stream;await v.play();live=true;
-    $("ovmsg").textContent=mode==="set"?"Point at the barcode you're looking for.":mode==="match"?"Scan products — green means match.":"Point at a barcode — it scans automatically.";
+    $("ovmsg").textContent=mode==="freight"?"Scan products — each one shows which freight it goes on.":mode==="set"?"Point at the barcode you're looking for.":mode==="match"?"Scan products — green means match.":"Point at a barcode — it scans automatically.";
     const det=("BarcodeDetector" in window)?new BarcodeDetector():null;
     let Z=null;if(!det){Z=await loadZX();rdr=new Z.MultiFormatReader();const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,fmts(Z));rdr.setHints(h)}
     const c=document.createElement("canvas"),g=c.getContext("2d",{willReadFrequently:true});let n=0;
@@ -371,13 +443,16 @@ function setTarget(code,lbl){const d=digits(code);if(!d){target=null}else{
   try{target?localStorage.setItem("target",JSON.stringify(target)):localStorage.removeItem("target")}catch(e){}
   showTgtBar()}
 function showTgtBar(){const on=mode!=="find";$("ovtgt").hidden=!on;if(!on)return;
+  if(mode==="freight"){const f=curF();$("ovtgt").firstElementChild.innerHTML=`Freight <b>${esc(f?f.name:"—")}</b>`;$("ovstats").textContent=f?`${f.items.reduce((n,x)=>n+x.qty,0)} scanned · ${f.groups.length} group${f.groups.length===1?"":"s"}`:"";return}
+  $("ovtgt").firstElementChild.innerHTML=`Looking for <b id="ovtgtv"></b>`;
   $("ovtgtv").textContent=target?target.code:"— scan it now —";
   $("ovstats").textContent=mode==="match"?`Checked ${checked} · Matches ${hits}`:(target&&target.label)||""}
 function beep(ok){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?1320:220;o.type=ok?"sine":"square";
   g.gain.setValueAtTime(.18,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(ok?.35:.25));o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.4)}catch(e){}}
 function flash(kind,big,sub){const f=$("flash");clearTimeout(fTimer);f.className="flash "+kind;$("flashbig").textContent=big;$("flashsub").textContent=sub||"";
   fTimer=setTimeout(()=>{f.className="flash"},kind==="ok"?2200:kind==="set"?1400:900)}
-function handleCode(t,force){const now=Date.now();if(!force&&t===lastCode&&now-lastAt<1800)return;lastCode=t;lastAt=now;
+function handleCode(t,force){if(mode==="freight"&&fhold)return;const now=Date.now();if(!force&&t===lastCode&&now-lastAt<(mode==="freight"?3000:1800))return;lastCode=t;lastAt=now;
+  if(mode==="freight"){freightCode(t,true);return}
   if(mode==="set"){setTarget(t);mode="match";showTgtBar();flash("set","Target set",t);$("ovmsg").textContent="Scan products — green means match.";try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}return}
   if(!target)return;checked++;
   if(sameCode(t,target.code)){hits++;flash("ok","✓ MATCH",t);beep(true);try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}}
@@ -390,8 +465,104 @@ $("tgt").oninput=()=>{const d=digits($("tgt").value);$("mmstart").disabled=d.len
 $("tgt").onchange=()=>setTarget($("tgt").value);
 $("tgtf").onsubmit=e=>{e.preventDefault();setTarget($("tgt").value);$("tgt").blur()};
 try{const sv=JSON.parse(localStorage.getItem("target")||"null");if(sv&&sv.code){target=sv;$("tgt").value=sv.code;$("mmstart").disabled=false;$("mmstart").textContent=`Start matching ${sv.code}`}}catch(e){}
-$("ovclose").onclick=stopLive;
+$("ovclose").onclick=()=>{fhold=null;$("fdec").hidden=true;stopLive()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)stopLive()});
+
+
+/* ---- tabs ---- */
+const TOOLS=["find","match","freight"];
+function tab(name){if(!TOOLS.includes(name))name="find";
+  TOOLS.forEach(n=>{$("t-"+n).hidden=n!==name;$("tab-"+n).setAttribute("aria-selected",String(n===name))});
+  try{localStorage.setItem("tool",name)}catch(e){}
+  if(name==="freight")renderFreight();window.scrollTo({top:0})}
+TOOLS.forEach(n=>$("tab-"+n).onclick=()=>tab(n));
+
+/* ---- freight ----
+   Aisle group of a shelf = the aisles.json group listing its POG, else the shelf's own name.
+   A freight = a cart for one aisle: a list of aisle groups + the items scanned onto it. Saved on this phone. */
+let FR={list:[],cur:null},fhold=null;
+function groupOf(sh){const g=AISLES.find(g=>(g.pogs||[]).includes(sh.pog));return g?g.name:sh.name}
+function allGroups(){const set=new Set(AISLES.map(g=>g.name));SHELVES.forEach(sh=>set.add(groupOf(sh)));return [...set].sort()}
+function shelvesIn(g){return [...new Set(SHELVES.filter(sh=>groupOf(sh)===g).map(sh=>sh.name))]}
+function saveF(){try{localStorage.setItem("freight",JSON.stringify(FR))}catch(e){}}
+function curF(){return FR.list.find(f=>f.id===FR.cur)||null}
+function newF(name){const n=FR.list.length+1;let nm=name||`Freight ${n}`;let k=n;while(FR.list.some(f=>f.name===nm)){k++;nm=`Freight ${k}`}
+  const f={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,groups:[],items:[]};FR.list.push(f);FR.cur=f.id;saveF();return f}
+function ensureF(){return curF()||newF()}
+function allHits(raw){const d=digits(raw);if(!d)return [];const tails=[d.slice(-6),d.slice(-7,-1)],out=[];
+  for(const sh of SHELVES)for(const t of sh.its){if(d===t.c||(t.u&&tails.includes(t.u))||(t.c.length>=7&&d.includes(t.c)))out.push({sh,t})}
+  if(!out.length&&d.length<=7)for(const sh of SHELVES)for(const t of sh.its){if(t.u===d||t.c===d)out.push({sh,t})}
+  return out}
+function whereTxt(h){return h.sh.ROWS?`Row ${(h.sh.rowLabels||[])[h.t.row-1]||h.t.row} · Pos ${h.t.pos}`:`Col ${h.t.cols[0]} · Spot ${h.t.spot}`}
+function logItem(f,h,raw,g){const key=h?(h.t.u||h.t.c):digits(raw);let it=f.items.find(x=>x.key===key);
+  if(it)it.qty++;else{it={key,ace:h?h.t.c:"",upc:h?h.t.u:"",shelf:h?shortLabel(h.sh):"Not on a saved shelf",sid:h?h.sh.id:"",where:h?whereTxt(h):"",group:g||"",qty:1};f.items.unshift(it)}
+  it.at=Date.now();saveF()}
+// Work out where a scanned code goes. Returns {kind, f, g, h}: ok = on the freight being built, other = on another freight, new = group on no freight, no = not on a shelf
+function route(raw){const hs=allHits(raw);const f=ensureF();
+  if(!hs.length)return {kind:"no",f,raw};
+  const gs=[...new Set(hs.map(h=>groupOf(h.sh)))];
+  if(!f.groups.length&&!FR.list.some(o=>o!==f&&gs.some(g=>o.groups.includes(g)))){f.groups.push(gs[0]);saveF();return {kind:"ok",f,g:gs[0],h:hs.find(h=>groupOf(h.sh)===gs[0]),started:true,raw}}
+  let g=gs.find(g=>f.groups.includes(g));if(g)return {kind:"ok",f,g,h:hs.find(h=>groupOf(h.sh)===g),raw};
+  for(const o of FR.list){g=gs.find(g=>o.groups.includes(g));if(g)return {kind:"other",f:o,g,h:hs.find(h=>groupOf(h.sh)===g),raw}}
+  return {kind:"new",f,g:gs[0],h:hs[0],raw}}
+function freightCode(raw,live){const r=route(raw);
+  if(r.kind==="ok"||r.kind==="other")logItem(r.f,r.h,raw,r.g);
+  if(live&&!$("ov").hidden){
+    if(r.kind==="ok"){flash("ok",`→ ${r.f.name}`,(r.started?"Started with ":"")+`${r.g} · ${shortLabel(r.h.sh)}`);beep(true);vib([80,40,80])}
+    else if(r.kind==="other"){flash("set",`→ ${r.f.name}`,`Not this cart · ${r.g}`);beep(false);vib([40,40,40])}
+    else{fhold=r;$("flash").className="flash";$("fdec").hidden=false;beep(false);vib(200);
+      $("fdecbig").textContent=r.kind==="new"?r.g:"Not on any saved shelf";
+      $("fdecsub").textContent=r.kind==="new"?`${shortLabel(r.h.sh)} isn't on a freight yet.`:`Read ${raw}.`;
+      $("fdecadd").textContent=r.kind==="new"?`Add ${r.g} to ${r.f.name}`:`Add item to ${r.f.name} anyway`;
+      $("fdecnew").hidden=r.kind!=="new"}
+    showTgtBar()}
+  showRoute(r);renderFreight()}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function decide(r,how){
+  if(how==="add"){if(r.kind==="new"){if(!r.f.groups.includes(r.g))r.f.groups.push(r.g);logItem(r.f,r.h,r.raw,r.g);r.kind="ok";r.added=true}else{logItem(r.f,null,r.raw,"");r.kind="forced"}}
+  else if(how==="new"){const f=newF();f.groups.push(r.g);logItem(f,r.h,r.raw,r.g);r.f=f;r.kind="ok";r.started=true}
+  else r.kind="skipped";
+  saveF();showRoute(r);renderFreight();return r}
+function showRoute(r){const el=$("fres");el.className="result fres"+(r.kind==="ok"?" found":"");
+  const info=r.h?`<p class="where">${esc(shortLabel(r.h.sh))} · ${esc(whereTxt(r.h))}</p>
+    <div><div class="k">Ace #</div><div class="v code">${esc(r.h.t.c||"—")}</div></div>
+    <div><div class="k">UPC (last 6)</div><div class="v code">${esc(r.h.t.u||"—")}</div></div>
+    <div><div class="k">Aisle group</div><div class="v" style="font-size:24px;white-space:normal">${esc(r.g)}</div></div>`:`<p class="where">Read ${esc(r.raw)}</p>`;
+  const v={ok:`<p class="verdict ok">✓ Goes on ${esc(r.f.name)}${r.started?" (first group)":r.added?" (group added)":""}</p>`,
+    other:`<p class="verdict other">→ Goes on ${esc(r.f.name)}, not ${esc((curF()||{}).name||"")}</p>`,
+    new:`<p class="verdict new">New group: ${esc(r.g)}</p>`,no:`<p class="verdict no">Not on any saved shelf</p>`,
+    forced:`<p class="verdict ok">Added to ${esc(r.f.name)} (no aisle group)</p>`,skipped:`<p class="verdict" style="color:var(--mute)">Skipped</p>`}[r.kind];
+  const acts=r.kind==="new"?`<div class="acts"><button type="button" class="pri" data-d="add">Add ${esc(r.g)} to ${esc(r.f.name)}</button><button type="button" data-d="new">New freight for it</button><button type="button" data-d="skip">Skip</button></div>`
+    :r.kind==="no"?`<div class="acts"><button type="button" class="pri" data-d="add">Add item to ${esc(r.f.name)} anyway</button><button type="button" data-d="skip">Skip</button></div>`:"";
+  el.innerHTML=v+info+acts;el.onclick=e=>{const b=e.target.closest("[data-d]");if(b)decide(r,b.dataset.d)}}
+function renderFreight(){
+  if(!FR.list.length)newF();if(!curF())FR.cur=FR.list[0].id;const f=curF();
+  $("fsel").innerHTML=FR.list.map(x=>`<option value="${esc(x.id)}"${x.id===f.id?" selected":""}>${esc(x.name)} (${x.items.reduce((n,i)=>n+i.qty,0)})</option>`).join("");
+  $("fgroups").innerHTML=f.groups.length?f.groups.map((g,i)=>`<span class="chip" title="${esc(shelvesIn(g).join(", "))}">${esc(g)}<button type="button" data-rg="${i}" aria-label="Remove ${esc(g)}">✕</button></span>`).join("")
+    :`<span class="chip empty">No groups yet — the first product you scan sets it</span>`;
+  $("fgadd").innerHTML=`<option value="">Add an aisle group…</option>`+allGroups().filter(g=>!f.groups.includes(g)).map(g=>{const on=FR.list.find(o=>o.groups.includes(g));return `<option value="${esc(g)}">${esc(g)}${on?` (on ${esc(on.name)})`:""}</option>`}).join("");
+  const n=f.items.reduce((a,i)=>a+i.qty,0);
+  $("fitems").innerHTML=f.items.length?`<p class="k" style="margin:14px 0 0">${n} item${n===1?"":"s"} on ${esc(f.name)} — newest first. Tap a shelf to see the spot.</p>
+    <table class="flist"><thead><tr><th>Item</th><th>Shelf · spot</th><th>Qty</th><th></th></tr></thead><tbody>${f.items.map((it,i)=>`<tr><td><b>${esc(it.ace||it.upc||it.key)}</b>${it.ace&&it.upc?`<br><span class="k">UPC …${esc(it.upc)}</span>`:""}</td>
+    <td>${it.sid?`<a href="#${esc(it.sid)}" data-go="${i}">${esc(it.shelf)}</a><br><span class="k">${esc(it.where)}</span>`:esc(it.shelf)}</td><td>${it.qty}</td><td><button type="button" data-ri="${i}" aria-label="Remove">✕</button></td></tr>`).join("")}</tbody></table>`:"";
+  const others=FR.list.filter(o=>o!==f);
+  $("fothers").innerHTML=others.length?`<p class="k" style="margin:0">Other freights</p><ul>${others.map(o=>`<li><b>${esc(o.name)}</b> — ${o.groups.map(esc).join(", ")||"no groups"} · ${o.items.reduce((a,i)=>a+i.qty,0)} items</li>`).join("")}</ul>`:"";
+  $("fscan").querySelector("span").textContent=`Scan products for ${f.name}`;saveF()}
+$("fgroups").onclick=e=>{const b=e.target.closest("[data-rg]");if(!b)return;const f=curF();f.groups.splice(+b.dataset.rg,1);renderFreight()};
+$("fitems").onclick=e=>{const r=e.target.closest("[data-ri]");if(r){curF().items.splice(+r.dataset.ri,1);renderFreight();return}
+  const a=e.target.closest("[data-go]");if(a){e.preventDefault();const it=curF().items[+a.dataset.go];tab("find");$("q").value=it.upc||it.ace;load(it.sid);search(true)}};
+$("fsel").onchange=e=>{FR.cur=e.target.value;$("fres").className="result fres";$("fres").innerHTML=`<p class="msg">Scan or type a product.</p>`;renderFreight()};
+$("fnew").onclick=()=>{newF();$("fres").className="result fres";$("fres").innerHTML=`<p class="msg">New freight — the first product you scan sets its aisle group.</p>`;renderFreight()};
+$("fgaddb").onclick=()=>{const g=$("fgadd").value;if(!g)return;const f=curF();if(!f.groups.includes(g))f.groups.push(g);renderFreight()};
+$("fren").onclick=()=>{const f=curF();const n=(prompt("Freight name",f.name)||"").trim();if(n){f.name=n;renderFreight()}};
+$("fclear").onclick=()=>{const f=curF();if(f.items.length&&confirm(`Clear the ${f.items.length} scanned items from ${f.name}? Its aisle groups stay.`)){f.items=[];renderFreight()}};
+$("fdel").onclick=()=>{const f=curF();if(confirm(`Delete ${f.name}?`)){FR.list=FR.list.filter(x=>x!==f);FR.cur=null;renderFreight()}};
+$("ff").onsubmit=e=>{e.preventDefault();const d=digits($("fq").value);if(!d)return;mode="freight";freightCode(d,false);$("fq").value="";$("fq").blur()};
+$("fscan").onclick=()=>{unlockAudio();ensureF();startLive("freight")};
+$("fdecadd").onclick=()=>{const r=fhold;fhold=null;$("fdec").hidden=true;if(!r)return;decide(r,"add");flash("ok",`→ ${r.f.name}`,r.g?`${r.g} added`:"Added");showTgtBar();lastAt=Date.now()};
+$("fdecnew").onclick=()=>{const r=fhold;fhold=null;$("fdec").hidden=true;if(!r)return;decide(r,"new");flash("ok",`→ ${r.f.name}`,`New freight · ${r.g}`);showTgtBar();lastAt=Date.now()};
+$("fdecskip").onclick=()=>{const r=fhold;fhold=null;$("fdec").hidden=true;if(r)decide(r,"skip");lastAt=Date.now()};
+try{const sv=JSON.parse(localStorage.getItem("freight")||"null");if(sv&&Array.isArray(sv.list))FR=sv}catch(e){}
 
 /* ---- start ---- */
 loadAll().then(()=>{
@@ -399,6 +570,8 @@ loadAll().then(()=>{
   $("shelf").innerHTML=sorted.map(s=>`<option value="${esc(s.id)}">${esc(label(s))}</option>`).join("");
   let start=location.hash.slice(1);if(!SHELVES.some(s=>s.id===start)){try{start=localStorage.getItem("shelf")}catch(e){}}
   load(start);setTimeout(()=>{loadZX().catch(()=>{})},1500);
+  const n=SHELVES.reduce((a,sh)=>a+sh.its.length,0);$("totals").textContent=`${SHELVES.length} shelves · ${n.toLocaleString()} items`;
+  let tl="find";try{tl=localStorage.getItem("tool")||"find"}catch(e){}if(location.hash&&SHELVES.some(s=>"#"+s.id===location.hash))tl="find";tab(tl);
 }).catch(e=>{$("shelfsub").textContent="Couldn't load shelf data.";$("result").innerHTML=`<p class="msg">Shelf data didn't load. Check your connection and refresh.</p>`});
 }
 </script>
